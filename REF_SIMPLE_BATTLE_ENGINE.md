@@ -762,3 +762,20 @@ else:                     +0x1E558 <= 0 なら 0x57D680
 ### 29.6 実行ファイルが読まない欄
 - 技の value・quickreload は、名前の文字列が技の読み込みに無い（value は spot の capacity などで別に読むだけ）。
 - 綴りの違う欄（colligion・risize_interval・risize_a・rime・360adj・d360adj・bome・homig・degree_type・sttr・rotare・foward など）は読まれない。
+
+## 30. send_image_degree・rotate・direct・offset_on（静的、2026-12-14）
+
+### 30.1 rotate と send_image_degree
+- rotate（読み込み 0x59D5CC）：数 × π/180 を Skill +0x3C0 に置く。弾の絵の角度（弾 +0x118）は出たときの進む向き（+0x108）から始まり（0x548D1E）、毎コマ rotate を足す（0x54BAB8）。
+- send_image_degree（+0x1CE、0x59B8B3）：次の部品を出すとき（0x54DF96）、向きを進む向き（+0x108）でなく絵の角度（+0x118）から取る。Skill +0x4A も同じ働きだが、技の初期化（0x59995B）で 0 にするだけで、読み込みでは置かない。
+  - 次の部品の homing が 0 でない、または send_target・joint_skill なら、目標を渡して目標の方へ向ける（§28 と同じ）。
+
+### 30.2 direct（0x59D44E〜0x59D5D3）
+- direct＝on なら Skill +0x3B0 を立てる。d360＝on なら +0x3B1。direct＝roll なら +0x3B1 を立てる（d360＝on と同じ）。+0x3B1 が立っていれば +0x3B0 は下ろす。
+- 弾の絵（0x54D908・0x54D946）：+0x3B0 なら、8 方向の向きの番号（弾 +0x110）で絵の一覧（+0x3C8 から）を選ぶ。
+- func status（0x55E55B〜、0x5744D9〜）：+0x3B0 が無ければ能力に「今の値 × 数 × 0.01 + 0.5」（切り捨て）を足し、あれば数をそのまま足す。
+  - 属性の強さ（+0x28）は、無ければ今の値に足し、あれば数そのものにする。100 以上は 10、−100 以下は 0、ほかは 1〜9 に収める。
+
+### 30.3 offset_on（+0x1FD、0x59BAE0）
+- offset に一覧があれば読み込みで立つ（0x59CA6A）。書いて立てることもできる。
+- 立っている技の弾は、出たとき（0x549E8D・0x581F86）撃ち手の側の一覧（+0x1D4 の +0x68）に入り、消えるとき（0x55204E）外れる。相殺の相手を探すのにこの一覧を使う（0x579A2C〜0x57A676）。
