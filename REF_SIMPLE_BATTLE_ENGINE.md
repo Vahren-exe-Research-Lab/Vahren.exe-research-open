@@ -618,3 +618,45 @@ else:                     +0x1E558 <= 0 なら 0x57D680
 - 鳴らす（0x4C0050）：用意したバッファを順に見て、GetStatus（vtbl +0x24）で鳴っていない最初の1つを Play（vtbl +0x30）する。**全部鳴っていれば鳴らさない**。全体の上限は無い。
 - 調べた配布物（ver0.67）の context.dat は `sound_count = 30`、`b_sound_count = 3`。
 - 弾の効果音（技の欄 sound）は、リストから乱数で1つ選んで 0x4B9F70 → 上の道で鳴らす。
+
+## 26. 技が当たったときの吹き飛ばし・当たる相手・状態異常（通常戦闘、静的、2026-12-14）
+
+### 26.1 技の欄の置き場所（読み込み 0x598xxx〜0x59Fxxx）
+- `attack_us` +0x70（整数）、`knock` +0x1E8（整数）、`knock_speed` +0x1F0（整数×0.01 の double）、`knock_power` +0x1F8（整数）、`onehit` +0x1CC、`send_target` +0x1CD、`send_image_degree` +0x1CE、`offset_on` +0x1FD、`add_all` +0x234（on なら 1）、`add_per` +0x230（0 は 100 に直す）、`wait_time` +0x23C、`wait_time2` +0x240、`exp_per` +0x2A8、`range_min` と `far` +0x298（range_min が 0 で far=on なら 1）、`drop_degree2` +0x318、`direct` +0x3B0、`d360` +0x3B1、`d360_adj` +0x3B8、`flash_anime` +0x6F0。
+- 調べ方：0x598000〜0x5A0000 の `mov edx,<欄の名前の文字列>` と、その後の `[ebp+X]` への書き込みを並べた。
+
+### 26.2 当たる相手 attack_us（0x4E58A0〜0x4E5A72）
+- 弾の生成（0x548ED3〜0x548F02）で attack_us の各ビットを弾 +0x19C（1）・+0x19D（2）・+0x19E（4）に、7 のときだけ +0x19F に写す。
+- 当たりを探すとき：撃ち手の側の印（側の種類が 1 か 4 か）に +0x19C を XOR した側を「狙う側」とする。
+  - 狙う側のユニットは当たる（撃ち手本人は +0x19E が無ければ除く）。
+  - 反対の側は +0x19D があれば当たる（撃ち手本人の扱いは同じ）。
+  - 撃ち手本人は +0x19E があれば当たる。
+  - +0x19F（attack_us=7）のときは側の判定を飛ばして「撃ち手本人だけ」を見る。データでは自分に掛ける回復（mp_heal）や自分への強化に使われている。
+- 撃ち手の混乱の値（+0xC8）が負なら、乱数 0〜99 が context の `unit_confusion_miss`（0x65BD64、既定 50）未満のとき狙う側を入れかえる（混乱した撃ち手の弾が味方に当たる）。
+
+### 26.3 吹き飛ばし（当たったとき 0x578431〜0x578543、動き 0x57ABB2〜0x57AD36）
+- 倒れなかった当たりで技の knock が 0 でなければ：`floor(rand/32768 × (knock_power+1))` が相手の no_knock（Unit +0x1E4DC。兵種の欄 no_knock、on は 1000000）以上なら吹き飛ぶ。
+- 残り（+0x1E4E0）＝knock、向き（+0x1E4E8）＝弾があれば 0x54D9A0（速さがあり型の印が全部 0 の弾なら弾の進む向き +0x108、そうでなければ弾の四角の中心から相手への向き）。速さ（+0x1E4F0）＝技の knock_speed、0 なら context の `unit_knock_speed`（既定 400、×0.01）。knock が負なら残りを正にして向きに π を足す。もう一度当たると上書きする。
+- 動き：残りがある間、一度に動く長さ L＝min(|残り|, Unit +0x228)（4 未満なら 4）。その先を 0x4E5040 で調べ、空いていれば knock_speed の速さの道（0x578FD0）を作って動く。塞がっていれば L が 8 以上なら半分にして、残りから L を引く。
+- 残りがある間は、行動の数（+0x1E530）は貯まるが、通常の行動と自然回復（0x57DF90）へ進まない（§22 と同じ更新の入口）。
+
+### 26.4 当たったときの状態異常（ダメージ 0x550E70 の後段 0x55119B〜0x55147A）
+- 相手 +0x8D が立っていれば何もしない。技に add（+0x13C）か add2（+0x158 の並び）があれば、乱数 0〜99 が add_per（+0x230）以上なら終わり。
+- 候補：add があればそれ1つ。無ければ add_all なら add2 の全部、そうでなければ add2 から乱数で1つ（0x40ED80）。
+- 候補ごと：相手の耐性 r（Unit +0x13C の表を状態の名前で引く。無ければ 5、0〜10 に丸める）で、乱数 0〜99 が r×r 未満ならその候補だけ飛ばす。続けて 攻め側 dext（+0xAC）×係数(r)×乱数(damage_min〜max) − 受け側 dext×乱数(damage_min2〜max2) を作り、10 を超えたら状態の本体 0x578B70 を呼ぶ（差と、max(10, ダメージの元の値) を渡す）。係数は r=0 で 10.0、1〜9 で damage_consti の表。
+- 状態の本体 0x578B70（相手 +0x1867C か +0x8D が立っていれば何もしない）：
+  - poi（+0xBC）・para（+0xC0）・sil（+0xC4）・conf（+0xC8）・ill（+0xCC）・stone（+0xD0）・fear（+0xD4）：値から差を引き、context の `unit_status_min`（既定 −500）で止める。値が負の間が「掛かっている」。
+  - suck：撃ち手の Unit +0xD8（heal_max の残り。兵種の heal_max%×体力、0 なら体力）が正なら、撃ち手の体力に max(10, ダメージの元) を足して最大で止め、実際に戻った量の半分を +0xD8 から引く。
+  - magsuck：相手の魔力から差を引き、撃ち手の魔力に差を足す（止めない）。
+  - drain：q＝`unit_drain_mul`×差。相手の経験値（+0x1C8 の +0x16C）から q を引き（足りなければ 0）、撃ち手に q を足す。
+  - death：差が `unit_status_death` を超えたら、0x576E30 の値と乱数 0〜9 を比べ、乱数が以上なら倒す。
+- 値の自然回復は行動の回ごと（0x57DF90）に `unit_status_rec` を足し、`unit_status_hp` で止める。
+
+### 26.5 状態異常の効き目（見つかったもの）
+- para・stone：選んだ技を使わない（0x57E1D9）。
+- fear：敵を探さない（0x545A02・0x57AD8C の前で +0xD4≥0 を見る）。目標が消え、攻撃しない。
+- conf：敵を探すとき（0x4E53B0）と弾の当たり（§26.2）で、乱数 0〜99 が `unit_confusion_miss` 未満なら側を入れかえる。
+- ill：技を使うとき（0x546D58・0x57E788）、乱数 0〜99 が `unit_illusion_miss`（0x65BD60、既定 50）未満なら、魔力は払うが技の中身を出さない。
+- poi：自然回復で体力を戻さない（hprec が正のとき）。探索の処理（0x57BAD8）で体力から 体力の最大×`unit_poison_per`%（0x65BD78、既定 10）を引き、0 で止める。
+- sil：自然回復で魔力を戻さない（mprec が正のとき）。
+- 調べた配布物（ver0.67）の context.dat：unit_status_hp 100、unit_status_death 50、unit_status_rec 10、unit_status_min −500、unit_knock_speed 400、unit_poison_per 10、unit_drain_mul 5、unit_illusion_miss 66、unit_confusion_miss 25。
