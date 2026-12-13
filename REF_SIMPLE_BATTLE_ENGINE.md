@@ -723,3 +723,8 @@ else:                     +0x1E558 <= 0 なら 0x57D680
 - 弾や技の動きには使わない（技の読み込みでは置かない）。人材・兵種の技の一覧の後処理（UnitDef_SkillListPostProcess 0x58DA40、0x58DCAA〜）で使う。
 - 一覧を前から見て、fkey の名前ごとに数を覚える。同じ名前で数が大きい技が来たら前の技を一覧から外し、数が同じか小さい技は外す。つまり同じ系統の技は数がいちばん大きい1つだけ残る。
 - 説明の窓（StatusWnd::vf17 0x5615BA）でも読む。
+
+### 28.5 start_degree_fix・start_degree_turnunit・resize_x・resize_y（静的、2026-12-14）
+- start_degree_fix（+0x2D4、0x54D03F）：homing2（+0x1E0）で向きを直すのは、弾の経過がこの数以上になってから（向きが合った印 +0x184 が立てば直さない）。
+- start_degree_turnunit（+0x2D8、0x548C65）：弾を作るとき、撃ち手が部隊のユニットなら、撃ち手の中心から弾の角度の向きの点へ撃ち手を向ける（Unit の仮想関数 +0x80）。
+- resize_x・resize_y（0x59D7E1・0x59DB1C）：resize_w・resize_h と同じ欄（+0x350・+0x358）に入る別名。resize_x が 0 でなければ resize_w は読まない（0x59D966）。_start・_max・_min も同じ欄（+0x370・+0x37C・+0x398 など）。
