@@ -660,3 +660,43 @@ else:                     +0x1E558 <= 0 なら 0x57D680
 - poi：自然回復で体力を戻さない（hprec が正のとき）。探索の処理（0x57BAD8）で体力から 体力の最大×`unit_poison_per`%（0x65BD78、既定 10）を引き、0 で止める。
 - sil：自然回復で魔力を戻さない（mprec が正のとき）。
 - 調べた配布物（ver0.67）の context.dat：unit_status_hp 100、unit_status_death 50、unit_status_rec 10、unit_status_min −500、unit_knock_speed 400、unit_poison_per 10、unit_drain_mul 5、unit_illusion_miss 66、unit_confusion_miss 25。
+
+## 27. 弾の出し方：角度の基準・ばらつき・待ちの乱数、次の部品へ渡す目標（静的、2026-12-14）
+
+### 27.1 角度の向き
+- 弾の進み（0x54BF7E 付近）：x に cos(角度)×速さを足し、y から sin(角度)×速さを**引く**。角度は画面の反時計回りが＋（y が上向きの数学の向き）。
+- start_degree・start_random_degree は読み込みで 度 × π/180（0x65C4C0）にして +0x2C0・+0x2C8 に置く。
+
+### 27.2 start_degree_type（+0x2D0、弾を作る 0x547FC0 の 0x548A3C、分かれ道の表 0x54A148）
+- 目標への向き A に X を足す（最後に 2π で割った余り）。S＝start_degree。S が 0 で型も 0 なら何もしない。
+  - 0：乱数 0/1（0x40ED80）で X＝S か −S。
+  - 1：X＝S。 2：X＝−S。 3：3つ目の引数（呼ぶ側のループの番号）が奇数なら −S、偶数なら S。
+  - 4：X＝S − A（足すと S。目標と関係ない画面の向き）。
+  - 5：X＝−S〜S の一様乱数（0x4208A0）。
+  - 6：撃ち手の向きの番号（Unit +0x18688、0〜7）が 5〜7 なら −S、そうでなければ S。
+  - 7：撃ち手の向きの番号 × π/4 − A（足すと向きの番号の角度。S は使わない）。
+- 向きの番号は 0x447180：trunc((atan2 + π + π/8) ÷ π/4) & 7。
+
+### 27.3 start_random_degree（+0x2C8、0x548BA0）
+- R＞0：角度に 乱数×R − R/2 を足す（幅は ±R/2）。
+- R＜0：角度に π を足して 2π で割った余りにし、乱数×|R| − |R|/2 を足す。
+
+### 27.4 random_space・random_space_min（+0x84・+0x88、0x5483A5）
+- random_space が 0 でなければ：狙う点と出る点の距離 d が range（+0x290。movetype の一部の印では 0）より大きければ、狙う点を出る点から range の所へ寄せる。
+- 続けて 角度＝乱数×2π、半径＝trunc(乱数×(random_space − random_space_min)) + random_space_min で、狙う点を (cos×半径, −sin×半径) ずらす。弾ごとに引く。
+- origin（+0x45）の印があるときは、出る点も同じだけずらす。
+
+### 27.5 wait_time2（+0x240、0x548E90）
+- 0 でなければ、弾の待ちの数え（弾 +0x1A0）を trunc(乱数 × (wait_time − wait_time2)) から始める。数えが wait_time（+0x23C）に届くまで待つ（0x54BA1D）ので、待ちは wait_time2〜wait_time の乱数になる。
+
+### 27.6 次の部品へ渡す目標（0x54DF96〜0x54E041）
+- 次の部品を出すとき、角度は今の弾の進む向き（+0x108）。send_image_degree（+0x1CE）か movetype の一部の印なら絵の向き（+0x118）。
+- 渡す目標：
+  - 次の部品の rush_degree（+0x1D8）が 0 でなければ、今の弾の目標（+0xB4）を渡す。
+  - そうでなく send_target（+0x1CD）が on なら、目標を渡し、目標がいれば角度は渡さない（目標へ向かう）。
+  - そうでなく joint_skill（+0x244）が on なら、目標を渡し、角度も渡す。
+  - どれでもなければ目標なし。
+- 次の部品の rush（+0x74）が 0 なら 0x580280、そうでなければ 0x54F720 で出す。
+
+### 27.7 far（+0x298）
+- range_min が 0 で far=on なら +0x298 を 1 にする（0x59D02F）。使うかの判定は range_min ≦ 距離 ≦ check（§34 の解析資料と同じ）なので、far の効き目は中心が 1px 未満に重なったときだけ。
