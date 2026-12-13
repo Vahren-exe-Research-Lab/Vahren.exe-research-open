@@ -728,3 +728,37 @@ else:                     +0x1E558 <= 0 なら 0x57D680
 - start_degree_fix（+0x2D4、0x54D03F）：homing2（+0x1E0）で向きを直すのは、弾の経過がこの数以上になってから（向きが合った印 +0x184 が立てば直さない）。
 - start_degree_turnunit（+0x2D8、0x548C65）：弾を作るとき、撃ち手が部隊のユニットなら、撃ち手の中心から弾の角度の向きの点へ撃ち手を向ける（Unit の仮想関数 +0x80）。
 - resize_x・resize_y（0x59D7E1・0x59DB1C）：resize_w・resize_h と同じ欄（+0x350・+0x358）に入る別名。resize_x が 0 でなければ resize_w は読まない（0x59D966）。_start・_max・_min も同じ欄（+0x370・+0x37C・+0x398 など）。
+
+## 29. func の値・突撃・カットイン・当たった時の光・移動の型の速さ（静的、2026-12-14）
+
+### 29.1 func の値（0x59CAE0）
+- sword＝1、missile＝2、heal＝3、summon＝4、charge＝5、status＝6（Skill +0x40）。
+- ふだんの技選び（0x57C180）の switch は 1〜4 だけを使う。5（charge）と 6（status）はここでは使わない。
+
+### 29.2 突撃（func charge）
+- Unit_InitializeBattleInstance（0x571B70）：技の一覧で最初の func＝5 の技を Unit +0x130 に入れる。
+- 溜めは Unit +0x1868C。
+  - 次の1歩を決める所（0x57C600）：SimpleUnit::vf30（0x5465F0）が 8 方向 × 32px の1歩を返す。歩けるなら +1（0x57C7B0・0x57C93D）、歩けなければ −1（0 未満にしない、0x57C925）。
+  - 歩き始め（SimpleUnit::vf29 0x544E10）：仮想関数 +0x64（0x576DC0、移動の型の今の地形の consti、書いていなければ 5）が 8 以上なら +1、3 以下なら 0 に戻す。
+  - 吹き飛ばしの1歩（0x5458FE〜0x545963）：vf29 を呼んだ後に −1（0 未満にしない）。
+- 使う（Unit_UpdateSimpleFrame 0x545740 の 0x545A57 → 0x546A30）：1歩が終わった所で目標を探し（0x4E53B0、+0x1E570）、溜めが 0 より大きければ試す。
+  - 条件：突撃の技がある、+0xC0・+0xD0 が 0 以上、目標がある、溜め ≧ 技の height（+0x2B4）、目標が前（向き +0x18688 と目標の方向の 8 方向の差 d で 4 − ||d| − 4| ≦ 2）。届く距離は見ない。
+  - 溜めの残り：rush（+0x74）が 1 未満なら 0、そうでなければ min(溜め, rush × height) − height。
+  - 技を rush 回（0 なら 1 回）使う（0x547FC0）。d360（+0x1D8 の印）が 0 なら先に 0x447150。撃てたらその1コマは終わり。
+
+### 29.3 移動の型の速さ（0x544E10）
+- 1歩のコマ数＝距離 ÷（consti × 0.2 × 移動（+0xB0）[× 技中移動力 +0x1E550] を 50〜2000 に収めた値 × 0.01）+ 0.5、1〜198 に収める（+0x186D8）。
+- つまり consti 5 が等倍で、地形の速さは consti ÷ 5。consti 0 は歩けない（vf29 が false）。
+
+### 29.4 カットイン（cutin）
+- 作る（0x4210A0）：欄の名前は skill・picture@（人ごと）・type・nopic・stop・wake_time・alpha・phantom・zoom・y・y2・top・inflate・slide・shift・trans・fantom（phantom の別名）・infrate（inflate の別名）・flash。
+- 毎コマ（0x423600）：stop（Cutin +0x6D8）なら出始めに戦闘を止め、消えるときに戻す（FUN_004C2410）。
+
+### 29.5 当たった時の光（flash・flash_image・flash_anime）
+- 当たった所（0x551177・0x551C90）：flash（+0x248）が 0 より大きいときだけ、当たった相手の 0x576F10 を呼ぶ。相手ごとに 8 つの枠を順に使う（+0x185F8）。
+- 0x4DFBB0：大きさ (flash+1)×16 px の四角、濃さ min(255, (flash+2)×32)。
+- 読み込み（0x59EF13〜）：flash_anime（+0x6F0）はコマの数（省略は +0x3E8 の anime、±32 に収める）。flash_image は「名前0、名前1…」の絵をコマの数だけ読む（+0x6F4 から）。
+
+### 29.6 実行ファイルが読まない欄
+- 技の value・quickreload は、名前の文字列が技の読み込みに無い（value は spot の capacity などで別に読むだけ）。
+- 綴りの違う欄（colligion・risize_interval・risize_a・rime・360adj・d360adj・bome・homig・degree_type・sttr・rotare・foward など）は読まれない。
