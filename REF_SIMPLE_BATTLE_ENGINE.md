@@ -720,6 +720,11 @@ else:                     +0x1E558 <= 0 なら 0x57D680
 - この読み込みは damage（0x59AA9A）・next_last（0x59C2CB）より後なので、書いた damage・next_last より勝つ。
 - つまり joint_skill の部品は「当たりを調べず、消えるときに next〜next4 を出す」つなぎの部品になる。
 
+### 27.6.2 読み込みで掛ける数（静的、2026-12-14）
+- 技の読み込み（0x599000〜0x5A4000）で、書いた数に 0.01（0x63B070）を掛けて持つ欄：alpha_tip（0x599D99）・alpha_butt（0x599E20）・slide_speed（0x59ABC8）・**speed**（0x59AE88、+0x2A0）・knock_speed（0x59B73C）・exp_per（0x59BE50）・slow_per（0x59BF64）・str_ratio（0x59CDB1・0x59CDF5）・**resize_s**（0x59DEA5）・**resize_s_max**（0x59E556）・**resize_s_min**（0x59E801）・wave_rotate の一部。
+- π/180（0x65C4C0）を掛ける欄（度 → ラジアン）：start_degree・start_random_degree・homing・homing2・drop_degree・drop_degree2・rotate・d360_adj・wave_rotate の一部。
+- つまり speed 1500 は 1コマに 15px。resize_s も同じく 1コマの速さの変化を 100 分の 1 で書く。swing の speed も同じ読み込みなので、1500 は 15（度の扱いは使う所で決まる）。
+
 ### 27.7 far（+0x298）
 - range_min が 0 で far=on なら +0x298 を 1 にする（0x59D02F）。使うかの判定は range_min ≦ 距離 ≦ check（§34 の解析資料と同じ）なので、far の効き目は中心が 1px 未満に重なったときだけ。
 
