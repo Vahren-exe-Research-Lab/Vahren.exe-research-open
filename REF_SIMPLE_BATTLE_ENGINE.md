@@ -233,6 +233,17 @@ if acted: NaturalRecovery(u)                                 # 0x57DF90
   - ユニット +0xCC < 0（幻惑などの状態と見られる）なら、候補ごとに `rand` を 1 回引き、0..99 の値が context `unit_illusion_miss`（既定 50）未満ならその候補は外れる。
   - 当たれば `Skill_ApplyHealStatus`（0x551490）。1 つでも効けば自分にも 0x551490 を呼ぶ（自分を含めるか、演出のためかは未確認）。
 
+### 16.3 回復・補助が当たった人への処理（`Skill_ApplyHealStatus` 0x551490、静的、2026-12-14）
+- 技の attr を能力の表（0x68D420、19 個）で引く：0 hp、1 mp、2 attack、3 defense、4 magic、5 magdef、6 speed、7 dext、8 move、9 hprec、10 mprec、11〜17 poi・para・sil・conf・ill・stone・fear、18 all。表に無ければ何もしない（0x551733）。
+- 量（ebx）は 0x550D80 の答え（技の強さ）。技 +0x27C が 6 のときは +0x280 × 定数 + 0.5 を丸めた値（細部は未確認）。
+- 能力（番号 0〜10）：今の値（Unit +0x90 ＋ 4×番号）に量を足し、上限（+0xDC ＋ 4×番号）を超えたら上限に、下限（番号 0・1 は 0xAC0958 の値、2〜10 は +0x104 ＋ 4×番号）より下なら下限にする。戦闘の終わりまで残る（時間で戻す処理は見当たらない）。
+- 状態（番号 11〜17）の下限は −500（0x65BD4C）。all（18）は番号 11〜17 をまとめて動かす（0x551BEF の繰り返し）。
+- 量が正なら 0x578EF0、負で番号が 11 以上なら 0x578B70（§9.y）を呼ぶ。そのあと 0x551E50（経験値、§32.2 の exp_per）。
+- 上限・下限は戦闘の始めの能力の写し（0x573BD0 の後段、0x574780〜0x574CCE）で作る：
+  - 上限：round(値 × 兵種の `attack_max` など × 0.01)（0x585AD0 で UnitData の欄を引く。0 なら値そのもの）。名前は attack_max・defense_max・magic_max・magdef_max・dext_max・speed_max・move_max・hprec_max・mprec_max（文字列 0x6282DC〜）。
+  - 下限：max(0, 値×2 − 上限)。speed・move は max(10, 値×2 − 上限) を値以下に止める（move はさらに +0x1B0 に写す）。
+  - よって `xxx_max` が 100 なら上げ下げできず、130 なら ±30% の幅になる。
+
 ## 17. 敵の陣営の更新（Enemy +0x90 の vf+4 = 0x4498E0、静的、2026-11-12）
 - 1 反復の手順の「陣営の更新」で呼ばれる（this = 陣営 +0x90。以下 S = 陣営）。既存研究 REF_BATTLE_AI_MORALE.md の候補・順位（0x449500・0x448E90）と同じ関数群。
 - S+0x98（陣営の反復の数え）を使う：
