@@ -18,6 +18,7 @@ SOURCES = [
     ROOT / "AUTO_MERGE.md",
     ROOT / "EVIDENCE_REFERENCES.md", ROOT / "RELEASE_NOTES.md",
     ROOT / "SCOPE_AND_LIMITATIONS.md", ROOT / "symbols.tsv",
+    ROOT / "SKILL_FIELD_COVERAGE.md",
     ROOT / "structs.tsv", ROOT / "LICENSE",
     ROOT / "reference" / "README.md",
     ROOT / "reference" / "static_calls.tsv",
