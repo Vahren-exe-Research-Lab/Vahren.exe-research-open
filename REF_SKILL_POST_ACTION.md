@@ -773,3 +773,17 @@ This supplements the ver0.67 EVID-0283 rank 06 and the dynamic description tests
 STATIC: 38 instruction/operand assertions and 19 literal assertions passed. MODEL: 12 synthetic resolved byte strings (including empty, on, uppercase, suffix, whitespace and embedded NUL) match the exact two-byte predicate. No original machine code was executed by this model. FILE: all 595 DAT archive entries of the supplied stripped ver0.67 were scanned using a line-start byte regex (not a parser; includes non-script DAT); 314 direct hide_help=on assignments and no other matched values. This count is not the inherited/reachable ledger count, nor a V701 DAT comparison.
 
 Compatibility acceptance: preserve the name and custom help independently of the detail flag, test lower-case exact on versus off/omitted and nonmatching values, and distinguish root and descendant nodes. Do not disable registration, selection or casting merely because hide_help is present. Existing external issue and prior dynamic ver0.67 results remain separate. V701 parser normalization, inherited values, native execution and rendered output, other description paths and external implementation remain unverified.
+
+### ver0.67 追試 — exp_per の親子指定と解除（通常技の読み込み）
+
+上記「33. exp_per の 0 は off ではない」の読込部分を原作実行中に追試した。合成した missile の親なし・親が off・on・50 の4条件と、子の13条件の直積。各定義を別個に初期化（0x599600）し、0x599BD0 の復帰後、Skill+0x2A8 の倍精度値を観測した。プロセスを変えた2回の試験で各52件の値が一致した。
+
+| 子の入力 | 親なし | 親 off | 親 on | 親 50 |
+| --- | ---: | ---: | ---: | ---: |
+| 欄を省略 | 0 | -123456 | 1 | 0.5 |
+| @、0、3.5、bad（各別試行） | 0 | 0 | 0 | 0 |
+| off | -123456 | -123456 | -123456 | -123456 |
+| on または 100 | 1 | 1 | 1 | 1 |
+| 1、-1、17、50、150 の順 | 0.01、-0.01、0.17、0.5、1.5 | 同左 | 同左 | 同左 |
+
+子で欄を省く場合と、子で @ を書く場合は異なる。後者では親の off も解除され、明示 0 と同じ値になる。3.5 も今回の入力では整数 3 に切り捨てた結果にはならなかった。数値の形式全般や負倍率での付与結果には一般化しない。既報の 0x551E50 の計算・重複防止・レベル上昇はこの試験で実行していない。
