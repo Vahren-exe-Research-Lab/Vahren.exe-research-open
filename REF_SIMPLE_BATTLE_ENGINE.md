@@ -1130,7 +1130,7 @@ FILE：ver0.67の590 script DAT・16,554平坦skill候補の近似親マージ�
 - off なら −123456（0x63B290）、on なら 1、数なら 数 × 0.01。
 - 当てたとき（0x551E50。呼ぶ所 0x547A8C・0x551167・0x551C6A）：−123456 なら何もしない。撃ち手 +0x1D0 があり、+0x18614 が 0 で、その弾でまだ数えていなければ（+0xC を立てる）数える。
   - 係数 r：func 3（heal）は 0.02、func 4（summon）は 0.01、func 5（charge）は x を 0.01〜0.2、そのほか（sword・missile）は x を 0.01〜0.33 に収めた値（x は呼ぶ側が渡す2つの数の比）。
-  - r × 相手 +0x185FC を切り捨てて丸め、exp_per が 0 でなければ × exp_per + 0.5 で丸める。exp_per が 0 なら、+0x44 か +0x4C > 0 のとき 10 にし、少なくとも 10。
+- E = ceil(r * target +0x185FC value) for finite nonnegative input (0x551F2B-4B, 0x5B6ED0). If exp_per != 0 and not the off sentinel, award trunc(E * exp_per + 0.5), without the default minimum/rush division. For exp_per == 0, set E=10 if allfunc or special>0; if rush>0 and func!=1, divide E by rush (integer division), then award max(E,10). See [rank 33](REF_SKILL_POST_ACTION.md).
   - 撃ち手の +0x16C に足し、+0x170 以上ならレベルを上げる（0x58A650）。
 
 ### 31.2 当たった時の光の出る所
