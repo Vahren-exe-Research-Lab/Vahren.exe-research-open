@@ -9,7 +9,7 @@
 - Loader candidate: 0x599BD0–0x5A4000の広い命令範囲内のNUL終端文字列への参照候補。値名や隣接関数の参照も拾うため、対応属性の確定でも未解析数でもない。非検出は無効の証明ではない。
 - First pass = STATIC_PARTIAL（頻度順の今回の静的再照合済、未検証あり）または QUEUED（個別の既存研究があってもこの台帳のレビュー待ち）。完了条件は読み込み/型/既定値、実行/分岐/順序、通常簡易の差、実機比較、未解明の範囲を確認すること。外部実装の修正は別管理。静的解明・合成確認・実機確認を混同しない。 EVIDENCE_LINKED = existing research reviewed and indexed, not a new independent audit or gameplay validation.
 - 既存の研究は [戦闘](REF_SIMPLE_BATTLE_ENGINE.md)、[技能後処理](REF_SKILL_POST_ACTION.md)、[AI](REF_BATTLE_AI_MORALE.md)、[召喚・EXP](REF_UNIT_EXP_SUMMON.md)、[DAT](REF_DAT_BEHAVIOR.md) を先に参照する。誤記候補を実装する前には該当版の認識可否を確認する。
-- 28/163 STATIC_PARTIAL; 12/163 EVIDENCE_LINKED; 123/163 QUEUED. Review states, not executable completion percentages. Next queued rank: 41. Parallel PRs #93/#94 and prior ledger states are preserved.
+- 37/163 STATIC_PARTIAL; 13/163 EVIDENCE_LINKED; 113/163 QUEUED. Review states, not executable completion percentages. Next queued rank: 51. Parallel PRs #93/#94 and prior ledger states are preserved.
 
 
 ### Existing research linked to the queue
@@ -25,6 +25,7 @@
 | 29-31 | [Name, icon construction and help](REF_UI_SYSTEM.md#skill-metadata-ranks-29-31-2026-12-15-static-file-model) | Accessor fallbacks, icon parser normalization, cache, runtime pixels and EX comparison |
 | 32-33 | [Rush interval and EXP branches](REF_SKILL_POST_ACTION.md), rank 32-33; [EXP input and V701](REF_SIMPLE_BATTLE_ENGINE.md) §31.1a | Native runtime, EX migration and growth verification |
 | 34–40; 33 supplement | [Swords, summon check, dimension bounds, EXP context](REF_SKILL_POST_ACTION.md) ; existing bright §38 and slow_per PR #66 | Runtime verification, EX comparison and remaining branches |
+| 41–50 | [待機・再使用・角度・接触・加速](REF_SIMPLE_BATTLE_ENGINE.md#rank41-50) | 通常と簡易の比較、実機検証 |
 
 ## 順位表
 
@@ -70,16 +71,16 @@
 | 38 | `resize_h` | 2,136 | 2,394 | yes | STATIC_PARTIAL |
 | 39 | `slow_per` | 1,996 | 2,496 | yes | EVIDENCE_LINKED |
 | 40 | `bom` | 1,835 | 2,346 | yes | STATIC_PARTIAL |
-| 41 | `wait_time` | 1,647 | 2,143 | yes | QUEUED |
-| 42 | `homing` | 1,625 | 1,865 | yes | QUEUED |
-| 43 | `gun_delay` | 1,405 | 1,851 | yes | QUEUED |
-| 44 | `mp` | 1,356 | 1,600 | yes | QUEUED |
-| 45 | `start_degree` | 1,311 | 1,500 | yes | QUEUED |
-| 46 | `hard` | 1,295 | 1,511 | yes | QUEUED |
-| 47 | `add` | 1,271 | 1,721 | yes | QUEUED |
-| 48 | `start_random_degree` | 1,183 | 1,358 | yes | QUEUED |
-| 49 | `start_degree_type` | 1,090 | 1,243 | yes | QUEUED |
-| 50 | `resize_s` | 1,027 | 1,171 | yes | QUEUED |
+| 41 | `wait_time` | 1,647 | 2,143 | yes | STATIC_PARTIAL |
+| 42 | `homing` | 1,625 | 1,865 | yes | EVIDENCE_LINKED |
+| 43 | `gun_delay` | 1,405 | 1,851 | yes | STATIC_PARTIAL |
+| 44 | `mp` | 1,356 | 1,600 | yes | STATIC_PARTIAL |
+| 45 | `start_degree` | 1,311 | 1,500 | yes | STATIC_PARTIAL |
+| 46 | `hard` | 1,295 | 1,511 | yes | STATIC_PARTIAL |
+| 47 | `add` | 1,271 | 1,721 | yes | STATIC_PARTIAL |
+| 48 | `start_random_degree` | 1,183 | 1,358 | yes | STATIC_PARTIAL |
+| 49 | `start_degree_type` | 1,090 | 1,243 | yes | STATIC_PARTIAL |
+| 50 | `resize_s` | 1,027 | 1,171 | yes | STATIC_PARTIAL |
 | 51 | `movetype` | 1,012 | 1,254 | yes | QUEUED |
 | 52 | `pair_next` | 977 | 1,188 | yes | QUEUED |
 | 53 | `random_space` | 976 | 1,142 | yes | QUEUED |
