@@ -591,3 +591,24 @@ The static virtual removal bodies check and set the removed byte once (normal 0x
 Compatibility acceptance targets: mix ordinary and static registered objects on the same side near the configured limit, then remove each type separately, including repeated removal and both battle modes. Record the actual type, manager count, list membership, occupied cell and parent child count independently. A local synthetic example with 500 counted objects and one count-excluded live static object still has manager count 500, not 501; it does not prove that an arbitrary DAT building is excluded or that a cast passes all other gates.
 
 Validation: direct Capstone instruction assertions (25 ver0.67, 26 V701), eight actual virtual-slot reads and four bounded static removal-body checks passed. 144 synthetic counter-versus-live-count cases passed (starting count, ordinary/static additions and independent removals); these are local models, not native executions. No source assets, fingerprints, or copied disassembly included. Remaining: runtime type selection for all DAT-defined summons/buildings, indirect removal callees, flag writers and exceptional exits, reservation/death, spatial-grid producers and selector writers, effective radius conditions, original/EX runtime tests and the wider skill coverage ledger.
+
+
+## 25. Static removal: separate local tree invalidation and identity-gated spatial erase (2026-12-16, STATIC/MODEL)
+
+This extends §24 and the existing ver0.67 T028 spatial erase evidence in REF_BATTLE_AI_MORALE. The new evidence is a direct two-version comparison of the simple static removal callees, not a rediscovery of the ver0.67 scalar/vector distinction.
+
+| Operation | ver0.67 | V701 |
+|---|---|---|
+| Simple static removal calls tree helper then spatial helper | 0x55B04A -> 0x49D9F0; 0x55B055 -> 0x4E4F60 | 0x51E1EA -> 0x492B10; 0x51E1F6 -> 0x4BEAF0 |
+| Tree helper flag gate | 0x49D9F8–FF (argument object +0x1EED40) | 0x492B1A–21 (receiver +0x1EEAD0) |
+| Signed division by 32 and local window around tile | 0x49DA05–46 | 0x492B2E–5F |
+| Matching keyed node erase, exclusive upper loop bounds | 0x49DB1A–46 | 0x492C26–A1 |
+| Spatial selector byte | 0x4E4F65, context +0x3C | 0x4BEB05, context +0x34 |
+| Tile grid bounds and identity-gated clear | 0x4E4F8A–BE | 0x4BEB1B–5B |
+| Bucket selection and first matching pointer erase | 0x4E4FC8–0x4E5036 | 0x4BEB74–0x4BEBF1 |
+
+In the tree helper the local candidate window is [tile-2,tile+2) on each axis, further clipped by four stored bounds; it searches packed tile keys and erases matching tree entries. This is not a four-ring placement search or an assertion that all four-by-four entries exist. The gate and calling roles differ by version; do not assume the two object layouts coincide. The spatial helper separately clears a scalar cell only if its stored pointer equals the removed object. In bucket mode it clamps negative coordinates to zero before shifting by the context shift, clamps the bucket indices to the upper bound, finds the first matching pointer, shifts the remaining entries, and reduces the vector end by one pointer; missing entries are not removed and a duplicate pointer is not necessarily fully purged in one call.
+
+Neither of these bounded helper bodies directly writes manager+0x24. This narrows the indirect accounting question for the simple static route but does not prove the complete transitive call graph, all virtual normal-static routes, tree ownership, or destruction behavior. The tree erasure and spatial erasure are separate effects; an implementation using an alive-unit scan need not copy the original container layout, but must establish equivalent placement and target eligibility at each lifecycle boundary. Test an already-empty cell, an occupied cell belonging to another object, two objects in one bucket, and repeated removal; distinguish actual count, placement reservation, spatial membership and object lifetime.
+
+Validation: 18 direct Capstone assertions per version and 45 synthetic first-match list-removal cases passed. Synthetic cases are not native execution, not EX execution, and do not validate the tree algorithm. Remaining: transitive callees and normal-static virtual routes, DAT type-selection, grid insertion/movement and selector writers, reservation-time death, effective radius conditions, runtime tests and the wider skill coverage ledger.
