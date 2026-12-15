@@ -17,7 +17,7 @@
 | Rank | Existing research | Next verification |
 |---|---|---|
 | 3–4 | [矩形の符号と相対移動](REF_SIMPLE_BATTLE_ENGINE.md) §57.6 | 原作入力受理、V701技能経路、前処理、実機/EX比較 |
-| 5?6 | [Sort and help](REF_SKILL_POST_ACTION.md), rank 05?06 | Runtime skill merge and help display |
+| 5?6 | [Sort and help](REF_SKILL_POST_ACTION.md), rank 05?06 | V701 sortkey/fkey STATIC/FILE/MODEL (REF_SKILL_POST_ACTION.md, 2026-12-16); V701 merge callers, runtime skill merge and help display remain |
 | 7, 9 | [Force_fire / far](REF_BATTLE_AI_MORALE.md), PR #80 | EX differences and runtime verification |
 | 8 | [Image resolution](REF_SIMPLE_BATTLE_ENGINE.md), section 51; [V701 lookup and missing records](REF_SKILL_POST_ACTION.md) | V701 STATIC/FILE/MODEL, ver0.67 local DYNAMIC (#113); runtime default record, renderer, actual pixel comparison and EX compatibility remain |
 | 10, 11, 13?17 | [Slide, range, time, damage, d360, speed, next3](REF_SKILL_POST_ACTION.md), PR #86 | Remaining branches, EX differences, runtime |
