@@ -16,6 +16,7 @@
 
 | Rank | Existing research | Next verification |
 |---|---|---|
+| 3–4 | [矩形の符号と相対移動](REF_SIMPLE_BATTLE_ENGINE.md) §57.6 | 原作入力受理、V701技能経路、前処理、実機/EX比較 |
 | 5?6 | [Sort and help](REF_SKILL_POST_ACTION.md), rank 05?06 | Runtime skill merge and help display |
 | 7, 9 | [Force_fire / far](REF_BATTLE_AI_MORALE.md), PR #80 | EX differences and runtime verification |
 | 8 | [Image resolution](REF_SIMPLE_BATTLE_ENGINE.md), section 51 | Missing images, combined priority and EX comparison |
