@@ -23,8 +23,7 @@
 | 12; 10?14 supplement | [Simple missile clocks, alpha and slide](REF_SKILL_POST_ACTION.md), PR #87 | Alpha/rendering and normal/simple comparison |
 | 8, 18–28 | [Image, color, attr/str, anime, sound and rush boundaries](REF_SKILL_POST_ACTION.md), rank 08 / 12 / 18–28; color and mixed strength: PR #89–90 and reconciliation | Runtime rendering, RNG trace, all modes and EX verification |
 | 29-31 | [Name, icon construction and help](REF_UI_SYSTEM.md#skill-metadata-ranks-29-31-2026-12-15-static-file-model) | Accessor fallbacks, icon parser normalization, cache, runtime pixels and EX comparison |
-| 32-33 | [Rush interval and EXP branches](REF_SKILL_POST_ACTION.md), rank 32-33 | Native runtime, EX migration and growth verification |
-
+| 32-33 | [Rush interval and EXP branches](REF_SKILL_POST_ACTION.md), rank 32-33; [EXP input and V701](REF_SIMPLE_BATTLE_ENGINE.md) §31.1a | Native runtime, EX migration and growth verification |
 | 34–40; 33 supplement | [Swords, summon check, dimension bounds, EXP context](REF_SKILL_POST_ACTION.md) ; existing bright §38 and slow_per PR #66 | Runtime verification, EX comparison and remaining branches |
 
 ## 順位表
