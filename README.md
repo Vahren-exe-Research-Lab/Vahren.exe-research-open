@@ -66,6 +66,7 @@ GitHubの仕様上、**リポジトリ本体への直接pushは書き込み権�
 | 戦闘AI・士気・退却 | [REF_BATTLE_AI_MORALE.md](REF_BATTLE_AI_MORALE.md) |
 | 経験値・訓練・召喚 | [REF_UNIT_EXP_SUMMON.md](REF_UNIT_EXP_SUMMON.md) |
 | 技能発動後処理 | [REF_SKILL_POST_ACTION.md](REF_SKILL_POST_ACTION.md) |
+| Skill attribute coverage and priority queue | [SKILL_FIELD_COVERAGE.md](SKILL_FIELD_COVERAGE.md) |
 | DAT命令・スクリプト | [REF_DAT_BEHAVIOR.md](REF_DAT_BEHAVIOR.md) |
 | UIと画面表示 | [REF_UI_SYSTEM.md](REF_UI_SYSTEM.md) |
 | スクリプトVM・実行コンテキスト | [REF_SCRIPT_VM_CONTEXT.md](REF_SCRIPT_VM_CONTEXT.md) |
