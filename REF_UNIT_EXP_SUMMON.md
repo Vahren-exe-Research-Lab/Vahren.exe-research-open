@@ -483,3 +483,28 @@ Scope: ver0.67 original executable from the supplied Ghidra/Original research ar
 Compatibility test targets: original placement callers include normal projectile-origin 0x54F0E1, direct simple 0x547932 and simple projectile-origin 0x5536C4 (existing call index). A synthetic model of the nonzero branch, with a 9x9 grid and the only zero four tiles north of the start, reaches that zero; a three-ring search cannot. A 5x5 model with north and northwest equally eligible selects north for direction 0; row-major ring order selects northwest. Additional cases: direction 4 prefers south, all nonzero returns null, zero at start succeeds. These are five synthetic assertions, not native game executions.
 
 Validation: objdump Intel instructions independently checked at 28 addresses and both tables read via PE section mapping. Five grid-model assertions passed. The archive executable remained outside the public checkout. No runtime or V701 helper recheck performed. Remaining: trace both predicates, identify context +0x3C, compare V701 helper body, compare all callers and the occupancy map producers, map edge/negative coordinates, placement failure/counter balance, and dynamic tests including reservation interactions. See the skill coverage ledger for the broader queue; this does not close the summon or whole-game research.
+
+## 20. V701 placement queue and boundary predicate (2026-12-15, STATIC/MODEL)
+
+This extends sections 17 and 19 with direct PE32 instruction checks on the supplied V701 and ver0.67, not a new claim that the original uses a queue. VAs are version-specific: V701 0x4C0960 is the placement function, whereas the same numeric VA in ver0.67 is the unrelated sound loader. V701 normal summon calls the placement function at 0x51199F, after the direction is masked by 7 at 0x51198E.
+
+| Operation | ver0.67 (section 19) | V701 (new direct check) |
+|---|---|---|
+| Select search | 0x4E712B, context +0x3C | 0x4C09A3-B0, context +0x34; zero selects 0x4C0D7A |
+| Divide x/y by 32, signed truncation | 0x4E7140-153 | 0x4C09B6-CA; bounds at 0x4C09CD-EB use +0x38/+0x3C |
+| Check popped tile | 0x4E721A-223, grid +0x48 | 0x4C0B52-5F, grid +0x40, zero succeeds |
+| Direction ordering and visited lookup | 0x4E7232-2BA | 0x4C0B65-BBA, 0x4C0BD4-DB; tables 0x62E910 and 0x62E960 identical to ver0.67 tables |
+| Queue exhaustion and success | 0x4E72DF-2E3, 0x4E735E-367 | 0x4C0C8D-91, 0x4C0D25-3C returns tile center 32*i+16 |
+| Pixel branch initial bounds | 0x4E73CD-3EA | 0x4C0D7A-93 calls 0x4B8540 with margin 0 |
+| Pixel branch score | 0x4E7572-57A | 0x4C0E51-60 calls 0x4BEC10 with argument 5, accepts <=4 |
+| Pixel branch neighbors and success | 0x4E75B5-600, 0x4E76BE-6C4 | 0x4C0E87-B6 uses 16px offsets and same bounds helper; 0x4C0F3F-44 repeats while nonempty; 0x4C0F8B-9E returns raw pixel pair |
+
+### Boundary contract and remaining ambiguities
+
+The pixel-branch predicate is not a generic occupied-cell test. In ver0.67 the coordinate conversion 0x4C1690 precedes 0x4E34E0, whose IAT call at 0x4E34EF resolves to USER32 PtInRect; the rectangle is map +0xB4 (0x4E73DC). V701 0x4B8540 calls conversion 0x4B8330 at 0x4B8564, uses map +0xB4 and calls USER32 PtInRect at 0x4B857F, comparing the result with 1 at 0x4B8585. Both V701 placement calls pass margin 0. The helper can inflate the rectangle for nonzero margins, but that branch is not taken in these placement calls. The boundary is applied to the converted point; do not replace it with an assumed raw pixel rectangle. The separate score function still needs full tracing.
+
+The nonzero branch uses signed truncation toward zero, not floor: for the raw coordinate passed to the helper, -31 through -1 map to tile 0 while -32 maps to -1 and is rejected. This is a helper-local boundary, not proof that the normal summon caller can supply those values after earlier position correction. In both versions the pixel branch's visited ordering packs the low 16 bits of x and shifted y (ver0.67 0x4E7628-3F, V701 0x4C0EC9-DF). This is a key representation, not an observed gameplay collision; effective coordinate ranges and alias reachability are unverified.
+
+The same absence of a fixed three-ring cutoff is now verified in the V701 tile branch. Synthetic tests derived from the directly read direction tables passed for negative coordinate boundaries (-31/-32), upper bound, four-tile displacement, north/south tie order, and queue exhaustion. This does not assert game execution or map coordinate-unit equality with EX. Remaining: selector writers, occupancy-grid producers, full 0x4E5040/0x4BEC10 score semantics, failure/counter balance and original runtime, including ordinary/simple and caller-specific boundaries. See section 18 for reservation lifetime and the skill coverage ledger for the wider queue.
+
+Validation: 35 V701 and 7 ver0.67 direct instruction assertions, two PE import-name checks, two cross-version direction-table comparisons and seven synthetic assertions passed. No original assets, file fingerprints, or copied disassembly are published.
