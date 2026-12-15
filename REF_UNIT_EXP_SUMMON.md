@@ -508,3 +508,24 @@ The nonzero branch uses signed truncation toward zero, not floor: for the raw co
 The same absence of a fixed three-ring cutoff is now verified in the V701 tile branch. Synthetic tests derived from the directly read direction tables passed for negative coordinate boundaries (-31/-32), upper bound, four-tile displacement, north/south tie order, and queue exhaustion. This does not assert game execution or map coordinate-unit equality with EX. Remaining: selector writers, occupancy-grid producers, full 0x4E5040/0x4BEC10 score semantics, failure/counter balance and original runtime, including ordinary/simple and caller-specific boundaries. See section 18 for reservation lifetime and the skill coverage ledger for the wider queue.
 
 Validation: 35 V701 and 7 ver0.67 direct instruction assertions, two PE import-name checks, two cross-version direction-table comparisons and seven synthetic assertions passed. No original assets, file fingerprints, or copied disassembly are published.
+
+## 21. Pixel placement score: tolerated penetration and threshold-limited scan (2026-12-15, STATIC/MODEL)
+
+Extends §§19–20 with direct instruction reads on both supplied PE32 versions. The score helper is not a Boolean collision predicate, nor is its threshold a unit count. The tile and pixel branches have different return contracts.
+
+| Operation | ver0.67 | V701 |
+|---|---|---|
+| Tile selector, return 1 iff in-bounds grid dword is zero, otherwise 0 | 0x4E504A–50A1 | 0x4BEC24–98 |
+| Initial pixel score from candidate rectangle versus map bounds; exit if score >= supplied threshold | 0x4E5141–50 (helper 0x4C1920) | 0x4BED9E–0x4BEEBD |
+| Skip unit candidate if it is the query object itself or global/context exclusion byte is set | 0x4E5213–2C | 0x4BEF93–AA |
+| Conditional effective radius substitution (8), not universal | 0x4E5292–A3, 0x4E52AF–ED | 0x4BF01A–28, 0x4BF034–85 |
+| Non-unit candidate branch (entry byte +0x65 zero): center +0x114/+0x118, extent +0x11C plus query extent | 0x4E52F4–5306 | 0x4BF11E–134 |
+| Euclidean distance and rounded subtraction; keep larger score | 0x4E5314–333 (distance 0x44D8F0) | 0x4BF09A–B2 (distance 0x441E30) |
+| Early return at score >= threshold | 0x4E5337–3B | 0x4BF0B5–B8 |
+| Placement caller passes 5 and accepts <=4 | 0x4E7572–57A | 0x4C0E51–60 |
+
+For ordinary non-overflowing positive geometry, each scanned candidate contributes effective combined extent minus trunc(sqrt(dx²+dy²)+0.5). The distance helpers square and sum integer coordinate differences; the sqrt and 0.5 constants are directly checked in both versions. The pixel branch starts with the map-edge score, then retains the larger score, not a sum of overlaps. It stops once the supplied threshold is reached; the returned number need not be the global maximum. The tile branch does not use this numeric contract. The initial edge score evaluates the converted rectangle against map +0xB4..+0xC0; this is additional to the point bounds check in §20.
+
+Thus at a pixel-placement call with threshold 5, an eligible candidate of combined effective extent 32 and center distance 28 has contribution 4 and is not rejected by this test alone; distance 27 gives 5 and rejects. Two candidates each contributing 2 do not sum to 4. These are synthetic local arithmetic examples, not game observations or an assertion that all overlapping units are legal. Unit candidate extents depend on flags, same-owner comparisons and different query/candidate fields; the alternate object type and map-edge contributions must be retained. The exact semantic names of these fields, spatial bucket membership, effective extent selection in every branch, overflow boundaries, and reservation/counter effects still require tracing. V701 has additional conditional instructions, so identical full behavior is not established.
+
+Validation: 23 direct instruction assertions per version, both 0.5 constants, ten synthetic score assertions (edge 4/5, tangency, penetration 4/5, separated objects, max versus sum, early exit and 3-4-5 distance). No original executable run, EX runtime test or copied original data. Remaining summon coverage: selector writers, occupancy producers and spatial membership, complete effective radius conditions, placement failure/counter balance, caller-specific and runtime checks; §§15–20 retain the existing upper-limit, chain, reservation, simple-battle and queue evidence.
