@@ -343,3 +343,26 @@ SEARCH_ONLY は原作の名前検索まで進めた段階。EXE全体でASCIIの
 | 161 | `rush_inteval` | 全体検索 | 独立名なし。rush_intervalと区別。 |
 | 162 | `rush_intrval` | 全体検索 | 独立名なし。rush_intervalと区別。 |
 | 163 | `scream` | 589061,589118 | screamの参照あり。技能からの取得は未確認。 |
+
+### SEARCH_ONLY の版別二次監査（2026-12-15、STATIC / FILE）
+
+対象：ver0.67（EVID-0283）と Vahren701 の同梱 PE32。PR #100 の23件を再検索し、PR #102 統合後の main と照合。名前の認識は技能ローダの実行仕様とは区別する。PE 全体で ASCII 小文字の完全名と終端 NUL を検索し、前方が ASCII 英数字または下線なら除外。実行属性のある section から文字列 VA の little-endian DWORD を検索し、次の選択した参照は x86 命令境界でも照合した。未選択の DWORD 一致は機械語の参照と断定しない。
+
+| 対象 | ver0.67 | V701 | 判断 |
+|---|---|---|---|
+| quickreload | 独立名なし | 0x63459C、参照0x554196 | [戦闘 §29.6a](REF_SIMPLE_BATTLE_ENGINE.md) の版差を再確認。旧版の技能認識は未確認 |
+| exp | 4文字列、実行 section の DWORD 一致5 | 4文字列、同4 | 下記の成長用読み取り。技能の exp_per とは別 |
+| magic | 16文字列、同4 | 16文字列、同4 | 下記の str の値判定。独立技能キーの証拠ではない |
+| mprec | 12文字列、同0 | 12文字列、同0 | 能力名としての存在と独立技能キーを区別。間接参照・表は未調査 |
+| scream | 10文字列、同10 | 10文字列、同10 | 下記の文字列選択経路。技能ローダとの接続は未確認 |
+| 残る18属性（360adj, colligion, risize_a, risize_interval, degree_type, bome, homig, rime, sttr, d360adj, foward, gun_deley, quick_reload, resizw_w_min, rotare, rush_interval_min, rush_inteval, rush_intrval） | 独立名なし | 独立名なし | 両版で同じ検索条件。綴り補正・別名として自動有効化する根拠なし |
+
+陽性対照12名（exp_per, collision, resize_a, resize_interval, start_degree_type, bom, homing, d360_adj, forward, gun_delay, rotate, rush_interval）は両版とも独立文字列と実行 section の DWORD 一致を1件以上確認した。負の検索は動的な構成・間接参照・大文字や別版の完全否定ではない。
+
+- exp：ver0.67 0x58A400 内の 0x58A475 と 0x58A540 内の 0x58A5AB は、それぞれ exp の文字列を取得 helper 0x585AD0 に渡して record+0x20 を読む。前者は exp_max / exp_mul と同じ関数にあり、戦闘研究の通算経験値閾値と整合。V701 の 0x54274B / 0x5428EC は exp 文字列を 0x53E330 に渡し record+0x1C を読む。V701 の全成長計算はここでは未確定。
+- magic：ver0.67 0x59CCA5–0x59CCC6 の取得後、0x59CCFD–0x59CD12 は文字列比較0x40B200の真で Skill+0x27C=2。V701 0x554D03–0x554D17 は比較0x41BE50の真で Skill+0x234=2。同じ値分岐であり、magic 単独キーの読み取りを証明しない。
+- scream：ver0.67 0x588FF0 は 0x589060 で文字列を取得し、非空ならその文字列、空なら引数 record+0x70 の 0 / 2 / その他に応じた3経路で既定/設定済み文字列を返す。静的 CALL 索引では 0x4E0833 に呼出し1件。V701 0x4FDC5F の取得呼出し0x53E330後に record+4 を参照し、別の0x4FDDC6–0x4FDDD1では scream 文字列を渡す仮想呼出しを確認した。V701 の全分岐、音声の再生実行、技能キーとの接続は未確認。
+
+FILE：ver0.67 590 script DAT に対し行頭の宣言・代入の近似走査を実施（コメント除去、継承なし、実効ロード順なし）。直接記載の skill ブロックは quickreload 14、360adj 16、exp 4、colligion 6、magic 2、scream 1、mprec 1。台帳上の継承近似件数とは異なる。特に magic 2件は両方 exp_per と併記、bome 2件は両方 d360_adj と併記、rush_interval_min 1件は rush_interval と併記。併記は別名・同義・作者の意図を証明しない。原文・個別技能名・原本指紋を載せない。
+
+検証段階：23属性 × 2版の名前検索、12陽性対照 × 2版、選択した参照の静的命令確認、590 DAT の直接記載近似走査を実施。未着手は間接参照・未知キーのロード処理・実行中の影響、合成/実機試験は未実施。従来の first-pass 区分と件数は ver0.67 技能認識の根拠不足のため変更しない。EX の互換モードは未確認キーを警告・保存し、根拠なく正規名へ補正しない試験が必要。quickreload は既存 §29.6a と版別に扱う。
