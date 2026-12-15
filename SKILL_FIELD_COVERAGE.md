@@ -9,7 +9,7 @@
 - Loader candidate: 0x599BD0–0x5A4000の広い命令範囲内のNUL終端文字列への参照候補。値名や隣接関数の参照も拾うため、対応属性の確定でも未解析数でもない。非検出は無効の証明ではない。
 - First pass = STATIC_PARTIAL（頻度順の今回の静的再照合済、未検証あり）または QUEUED（個別の既存研究があってもこの台帳のレビュー待ち）。完了条件は読み込み/型/既定値、実行/分岐/順序、通常簡易の差、実機比較、未解明の範囲を確認すること。外部実装の修正は別管理。静的解明・合成確認・実機確認を混同しない。 EVIDENCE_LINKED = existing research reviewed and indexed, not a new independent audit or gameplay validation.
 - 既存の研究は [戦闘](REF_SIMPLE_BATTLE_ENGINE.md)、[技能後処理](REF_SKILL_POST_ACTION.md)、[AI](REF_BATTLE_AI_MORALE.md)、[召喚・EXP](REF_UNIT_EXP_SUMMON.md)、[DAT](REF_DAT_BEHAVIOR.md) を先に参照する。誤記候補を実装する前には該当版の認識可否を確認する。
-- 18/163 STATIC_PARTIAL; 10/163 EVIDENCE_LINKED; 135/163 QUEUED. Review states, not executable completion percentages. Next queued rank: 29. Ranks 5–6 and the parallel linked studies are preserved.
+- 21/163 STATIC_PARTIAL; 10/163 EVIDENCE_LINKED; 132/163 QUEUED. Review states, not executable completion percentages. Next queued rank: 32. Ranks 5–6 and the parallel linked studies are preserved.
 
 
 ### Existing research linked to the queue
@@ -22,6 +22,7 @@
 | 10, 11, 13?17 | [Slide, range, time, damage, d360, speed, next3](REF_SKILL_POST_ACTION.md), PR #86 | Remaining branches, EX differences, runtime |
 | 12; 10?14 supplement | [Simple missile clocks, alpha and slide](REF_SKILL_POST_ACTION.md), PR #87 | Alpha/rendering and normal/simple comparison |
 | 8, 18–28 | [Image, color, attr/str, anime, sound and rush boundaries](REF_SKILL_POST_ACTION.md), rank 08 / 12 / 18–28; color and mixed strength: PR #89–90 and reconciliation | Runtime rendering, RNG trace, all modes and EX verification |
+| 29-31 | [Name, icon construction and help](REF_UI_SYSTEM.md#skill-metadata-ranks-29-31-2026-12-15-static-file-model) | Accessor fallbacks, icon parser normalization, cache, runtime pixels and EX comparison |
 
 ## 順位表
 
@@ -55,9 +56,9 @@
 | 26 | `rush` | 3,059 | 3,594 | yes | STATIC_PARTIAL |
 | 27 | `joint_skill` | 2,863 | 3,566 | yes | STATIC_PARTIAL |
 | 28 | `next_last` | 2,812 | 3,526 | yes | STATIC_PARTIAL |
-| 29 | `name` | 2,794 | 3,917 | yes | QUEUED |
-| 30 | `icon` | 2,754 | 3,951 | yes | QUEUED |
-| 31 | `help` | 2,648 | 3,433 | yes | QUEUED |
+| 29 | `name` | 2,794 | 3,917 | yes | STATIC_PARTIAL |
+| 30 | `icon` | 2,754 | 3,951 | yes | STATIC_PARTIAL |
+| 31 | `help` | 2,648 | 3,433 | yes | STATIC_PARTIAL |
 | 32 | `rush_interval` | 2,530 | 2,913 | yes | QUEUED |
 | 33 | `exp_per` | 2,480 | 3,064 | yes | QUEUED |
 | 34 | `next` | 2,428 | 3,094 | yes | QUEUED |
