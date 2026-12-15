@@ -9,7 +9,7 @@
 - Loader candidate: 0x599BD0–0x5A4000の広い命令範囲内のNUL終端文字列への参照候補。値名や隣接関数の参照も拾うため、対応属性の確定でも未解析数でもない。非検出は無効の証明ではない。
 - First pass の区分は STATIC_PARTIAL（静的再照合済、未検証あり）、EVIDENCE_LINKED（既存研究への対応付け）、SEARCH_ONLY（名前検索のみ）、QUEUED（レビュー待ち）。完了条件は読み込み/型/既定値、実行/分岐/順序、通常簡易の差、実機比較、未解明の範囲を確認すること。外部実装の修正は別管理。静的解明・合成確認・実機確認を混同しない。
 - 既存の研究は [戦闘](REF_SIMPLE_BATTLE_ENGINE.md)、[技能後処理](REF_SKILL_POST_ACTION.md)、[AI](REF_BATTLE_AI_MORALE.md)、[召喚・EXP](REF_UNIT_EXP_SUMMON.md)、[DAT](REF_DAT_BEHAVIOR.md) を先に参照する。誤記候補を実装する前には該当版の認識可否を確認する。
-- 127/163 STATIC_PARTIAL、13/163 EVIDENCE_LINKED、23/163 SEARCH_ONLY、0/163 QUEUED。全件の初回照合を実施。SEARCH_ONLY は名前の検索のみで、技能用の認識は未確定。実機比較・通常簡易の差・修正完了はこの件数に含めない。
+- 129/163 STATIC_PARTIAL、11/163 EVIDENCE_LINKED、23/163 SEARCH_ONLY、0/163 QUEUED。全件の初回照合を実施。SEARCH_ONLY は名前の検索のみで、技能用の認識は未確定。実機比較・通常簡易の差・修正完了はこの件数に含めない。
 
 
 ### Existing research linked to the queue
@@ -18,7 +18,7 @@
 |---|---|---|
 | 3–4 | [矩形の符号と相対移動](REF_SIMPLE_BATTLE_ENGINE.md) §57.6 | 原作入力受理、V701技能経路、前処理、実機/EX比較 |
 | 5?6 | [Sort and help](REF_SKILL_POST_ACTION.md), rank 05?06 | V701 sortkey/fkey STATIC/FILE/MODEL (REF_SKILL_POST_ACTION.md, 2026-12-16); V701 hide_help six local description branches STATIC/FILE/MODEL (2026-12-16); V701 merge callers, parser normalization, native description and rendered output remain |
-| 7, 9 | [Force_fire / far](REF_BATTLE_AI_MORALE.md), PR #80 | EX differences and runtime verification |
+| 7, 9 | [Force_fire / far](REF_BATTLE_AI_MORALE.md), PR #80 | V701 near-latch producer and cover cache STATIC/FILE/MODEL (2026-12-16); EX differences, parser, full runtime verification remain |
 | 8 | [Image resolution](REF_SIMPLE_BATTLE_ENGINE.md), section 51; [V701 lookup and missing records](REF_SKILL_POST_ACTION.md) | V701 STATIC/FILE/MODEL, ver0.67 local DYNAMIC (#113); runtime default record, renderer, actual pixel comparison and EX compatibility remain |
 | 10, 11, 13?17 | [Slide, range, time, damage, d360, speed, next3](REF_SKILL_POST_ACTION.md), PR #86 | Remaining branches, EX differences, runtime |
 | 12; 10?14 supplement | [Simple missile clocks, alpha and slide](REF_SKILL_POST_ACTION.md), PR #87 | Alpha/rendering and normal/simple comparison |
@@ -40,9 +40,9 @@
 | 4 | `w` | 8,386 | 10,374 | yes | STATIC_PARTIAL |
 | 5 | `sortkey` | 8,118 | 10,059 | yes | STATIC_PARTIAL |
 | 6 | `hide_help` | 7,900 | 9,704 | yes | STATIC_PARTIAL |
-| 7 | `force_fire` | 7,370 | 8,900 | yes | EVIDENCE_LINKED |
+| 7 | `force_fire` | 7,370 | 8,900 | yes | STATIC_PARTIAL |
 | 8 | `image` | 7,263 | 8,869 | yes | STATIC_PARTIAL |
-| 9 | `far` | 7,160 | 8,659 | yes | EVIDENCE_LINKED |
+| 9 | `far` | 7,160 | 8,659 | yes | STATIC_PARTIAL |
 | 10 | `slide` | 7,123 | 8,512 | yes | EVIDENCE_LINKED |
 | 11 | `range` | 6,526 | 8,576 | yes | EVIDENCE_LINKED |
 | 12 | `a` | 6,062 | 7,400 | yes | EVIDENCE_LINKED |
