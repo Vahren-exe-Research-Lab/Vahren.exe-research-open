@@ -7,9 +7,20 @@
 - 対象は script DAT 590件、平坦なskill 16,554定義、全unit/classにあるskill/skill2/leader_skill/assist_skill/learn/breakの既知名とskillset.memberを入口とし、next/next2/next3/next4/pair_next/just_next/afterhit/afterdeath/collisionを辿った到達候補13,009定義。親の辞書上書き・コメント除去を行う限定解析。単一の親・既知名のみで、実パーサ、シナリオ選択、使用確率、イベントによる追加等を完全再現しない。全機能の分母は今後見直す。
 - 170種類の字句属性のうちこの到達集合で163種類が出現。誤記やエンジンが読まない欄も含む。属性名と内部関数の数は別。順位は継承後の到達候補にキーが出る定義数の降順、同数時は全定義数の降順、さらに名前順。off/0/@も記述があれば数える。
 - Loader candidate: 0x599BD0–0x5A4000の広い命令範囲内のNUL終端文字列への参照候補。値名や隣接関数の参照も拾うため、対応属性の確定でも未解析数でもない。非検出は無効の証明ではない。
-- First pass = STATIC_PARTIAL（頻度順の今回の静的再照合済、未検証あり）または QUEUED（個別の既存研究があってもこの台帳のレビュー待ち）。完了条件は読み込み/型/既定値、実行/分岐/順序、通常簡易の差、実機比較、未解明の範囲を確認すること。外部実装の修正は別管理。静的解明・合成確認・実機確認を混同しない。
+- First pass = STATIC_PARTIAL（頻度順の今回の静的再照合済、未検証あり）または QUEUED（個別の既存研究があってもこの台帳のレビュー待ち）。完了条件は読み込み/型/既定値、実行/分岐/順序、通常簡易の差、実機比較、未解明の範囲を確認すること。外部実装の修正は別管理。静的解明・合成確認・実機確認を混同しない。 EVIDENCE_LINKED = existing research reviewed and indexed, not a new independent audit or gameplay validation.
 - 既存の研究は [戦闘](REF_SIMPLE_BATTLE_ENGINE.md)、[技能後処理](REF_SKILL_POST_ACTION.md)、[AI](REF_BATTLE_AI_MORALE.md)、[召喚・EXP](REF_UNIT_EXP_SUMMON.md)、[DAT](REF_DAT_BEHAVIOR.md) を先に参照する。誤記候補を実装する前には該当版の認識可否を確認する。
-- 初回再照合4/163、残りレビュー待ち159/163。これは全163件中4件だけが解析済みという意味ではない。完全解析済み・実機合格は未計数。次回の起点は第5位sortkey、第6位hide_help、第7位force_fire。
+- 6/163 STATIC_PARTIAL; 11/163 EVIDENCE_LINKED; 146/163 QUEUED. These are review states, not the percentage of the original executable understood. Next independent review: rank 8 image (existing section 51; check remaining gaps). Ranks 7 and 9-17 have parallel research and should not be rediscovered.
+
+
+### Existing research linked to the queue
+
+| Rank | Existing research | Next verification |
+|---|---|---|
+| 5?6 | [Sort and help](REF_SKILL_POST_ACTION.md), rank 05?06 | Runtime skill merge and help display |
+| 7, 9 | [Force_fire / far](REF_BATTLE_AI_MORALE.md), PR #80 | EX differences and runtime verification |
+| 8 | [Image resolution](REF_SIMPLE_BATTLE_ENGINE.md), section 51 | Missing images, combined priority and EX comparison |
+| 10, 11, 13?17 | [Slide, range, time, damage, d360, speed, next3](REF_SKILL_POST_ACTION.md), PR #86 | Remaining branches, EX differences, runtime |
+| 12; 10?14 supplement | [Simple missile clocks, alpha and slide](REF_SKILL_POST_ACTION.md), PR #87 | Alpha/rendering and normal/simple comparison |
 
 ## 順位表
 
@@ -19,19 +30,19 @@
 | 2 | `center` | 8,671 | 10,334 | yes | STATIC_PARTIAL |
 | 3 | `h` | 8,395 | 10,384 | yes | STATIC_PARTIAL |
 | 4 | `w` | 8,386 | 10,374 | yes | STATIC_PARTIAL |
-| 5 | `sortkey` | 8,118 | 10,059 | yes | QUEUED |
-| 6 | `hide_help` | 7,900 | 9,704 | yes | QUEUED |
-| 7 | `force_fire` | 7,370 | 8,900 | yes | QUEUED |
-| 8 | `image` | 7,263 | 8,869 | yes | QUEUED |
-| 9 | `far` | 7,160 | 8,659 | yes | QUEUED |
-| 10 | `slide` | 7,123 | 8,512 | yes | QUEUED |
-| 11 | `range` | 6,526 | 8,576 | yes | QUEUED |
-| 12 | `a` | 6,062 | 7,400 | yes | QUEUED |
-| 13 | `time` | 5,941 | 7,989 | yes | QUEUED |
-| 14 | `damage` | 5,412 | 6,582 | yes | QUEUED |
-| 15 | `d360` | 4,728 | 5,377 | yes | QUEUED |
-| 16 | `speed` | 4,576 | 5,892 | yes | QUEUED |
-| 17 | `next3` | 4,220 | 5,349 | yes | QUEUED |
+| 5 | `sortkey` | 8,118 | 10,059 | yes | STATIC_PARTIAL |
+| 6 | `hide_help` | 7,900 | 9,704 | yes | STATIC_PARTIAL |
+| 7 | `force_fire` | 7,370 | 8,900 | yes | EVIDENCE_LINKED |
+| 8 | `image` | 7,263 | 8,869 | yes | EVIDENCE_LINKED |
+| 9 | `far` | 7,160 | 8,659 | yes | EVIDENCE_LINKED |
+| 10 | `slide` | 7,123 | 8,512 | yes | EVIDENCE_LINKED |
+| 11 | `range` | 6,526 | 8,576 | yes | EVIDENCE_LINKED |
+| 12 | `a` | 6,062 | 7,400 | yes | EVIDENCE_LINKED |
+| 13 | `time` | 5,941 | 7,989 | yes | EVIDENCE_LINKED |
+| 14 | `damage` | 5,412 | 6,582 | yes | EVIDENCE_LINKED |
+| 15 | `d360` | 4,728 | 5,377 | yes | EVIDENCE_LINKED |
+| 16 | `speed` | 4,576 | 5,892 | yes | EVIDENCE_LINKED |
+| 17 | `next3` | 4,220 | 5,349 | yes | EVIDENCE_LINKED |
 | 18 | `color` | 4,133 | 4,692 | yes | QUEUED |
 | 19 | `attr` | 3,792 | 4,675 | yes | QUEUED |
 | 20 | `str` | 3,711 | 4,472 | yes | QUEUED |
