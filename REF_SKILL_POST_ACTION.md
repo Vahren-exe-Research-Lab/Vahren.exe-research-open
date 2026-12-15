@@ -752,3 +752,24 @@ B に anime=7、interval=1、待機なしを指定したとき、活動6回目�
 STATIC：局所命令22箇所と名前文字列2件の一致を確認。FILE：ver0.67 の script DAT 590件を読み、行頭の字句代入は sortkey 1,174件、fkey 1,956件（継承、コメント、ブロックの厳密な解析ではなく頻度台帳の分母とは異なる）。MODEL：符号境界を含む7種のキーと4種の添字の全784順序対、同一グループ3件の7種優先度・6入力順（2,058固有条件）を独立した最大値選択と比較した。後者は無関係な3種の sortkey の組合せも反復したため実行回数55,566だが、固有条件数で報告する。いずれも合成モデルであり原作コードの実行ではない。
 
 未確認：V701 の同名重複除去の全入口、fkey 数値構文・継承、隊長/部下伝達後の実際の再整理呼出し、UI と AI の選択、通常/簡易戦闘および実機比較。外部実装の変更・動的検証なし。
+
+
+## V701 rank 06: hide_help comparison and six description branches (2026-12-16; STATIC / FILE / MODEL)
+
+This supplements the ver0.67 EVID-0283 rank 06 and the dynamic description tests in PR #111, and the V701 name/help accessors in REF_UI_SYSTEM.md (PR #93). The new scope is the supplied Vahren701 PE32, read-only; it is not a native execution test.
+
+- At 0x557737-0x55776F the description path obtains hide_help through the script-data reference at Skill+9B4h, calls 0x456990 and compares the returned string at +4 with lowercase on via 0x41BE50. AL is saved at [EBP-23Dh]. The helper obtains the C-string length, chooses inline or heap storage (capacity threshold 16), and calls 0x41BEE0. The latter rejects unequal lengths (0x41BEE0-0x41BEE4), compares the bytes and returns AL=1 only for equality (0x41BF41), otherwise AL=0 (0x41BF44). This is a comparison of already-resolved bytes, not evidence about every input syntax or inheritance rule.
+- Six local paths have a conditional marker append, unconditional help retrieval/append on that path, newline append, and a second flag check that jumps to the common finalization at 0x55A5AB if set. The marker literals are the same two-byte color introducer in all six; the help keys and newline literals also match. In the third and fourth paths the current node must first equal the original node (0x558A98 / 0x5591B2); a different node bypasses the help block and has a separate flag-dependent exit at 0x558B2E / 0x559248. Thus hide_help does not unconditionally append the help for every descendant.
+
+| V701 marker flag test | Help append CALL | Detail exit branch |
+|---|---|---|
+| 0x557D95 | 0x557DDF | 0x557E06 |
+| 0x558295 | 0x5582DF | 0x558306 |
+| 0x558AA0 | 0x558AEA | 0x558B11 |
+| 0x5591BA | 0x559204 | 0x55922B |
+| 0x55961E | 0x559668 | 0x55968F |
+| 0x559AF1 | 0x559B3B | 0x559B62 |
+
+STATIC: 38 instruction/operand assertions and 19 literal assertions passed. MODEL: 12 synthetic resolved byte strings (including empty, on, uppercase, suffix, whitespace and embedded NUL) match the exact two-byte predicate. No original machine code was executed by this model. FILE: all 595 DAT archive entries of the supplied stripped ver0.67 were scanned using a line-start byte regex (not a parser; includes non-script DAT); 314 direct hide_help=on assignments and no other matched values. This count is not the inherited/reachable ledger count, nor a V701 DAT comparison.
+
+Compatibility acceptance: preserve the name and custom help independently of the detail flag, test lower-case exact on versus off/omitted and nonmatching values, and distinguish root and descendant nodes. Do not disable registration, selection or casting merely because hide_help is present. Existing external issue and prior dynamic ver0.67 results remain separate. V701 parser normalization, inherited values, native execution and rendered output, other description paths and external implementation remain unverified.
