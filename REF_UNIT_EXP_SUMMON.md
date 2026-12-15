@@ -652,3 +652,20 @@ The constructor's bucket size is 64, not the illustrative 32 in §26. For a posi
 Setup stores the absolute differences of map fields +0xC4/+0xCC and +0xC8/+0xD0 in pixel units when selector is zero; for nonzero selector it divides the differences by 32. Both setup branches reset the bucket lists and the 255-by-255 scalar pointer grid; this allocation is not a unit-count or map-size limit by itself. The bucket array side count is a separate constructor input, not the width or shift. The two V701 direct call candidates were checked at their instruction boundaries, with selector 0 and 1 respectively; upper-level call conditions and possible indirect calls are not fully resolved. No proof of every subsequent writer or runtime configuration is claimed.
 
 Validation: 23 direct instruction assertions per version and 37 synthetic arithmetic assertions (shift derivation, signed/clamped bucket indexing, 32/64 boundary comparisons, reversed map extents and selector-dependent dimensions) passed. No original runtime or EX runtime executed; the models do not validate allocation failure, grid reset side effects or all coordinate reachability. Remaining: bucket side-count producer, complete selector call contexts, DAT static-type selection, reservation-time parent death, full effective radius conditions, transitive accounting and runtime checks; wider skill coverage remains open. No original assets, fingerprints or copied disassembly included.
+
+## 28. 場外からの召喚配置と開始点の境界判定（ver0.67、2026-12-16、STATIC・実機合成）
+
+通常戦闘の弾を起点とする召喚では、配置探索の開始点が判定矩形の外にある場合、近くの場内まで探索して救済するとは限らない。以下は §19–20 の探索構造 +0x3C が0の経路を実測したもの。
+
+**STATIC**　0x54F09B–0x54F0B1 は座標と末尾引数1で 0x4FACA0 を呼ぶ。0x54F0CB–0x54F0E1 はその結果と方向（下位3ビット）を 0x4E70E0 に渡す。探索構造 +0x3C が0なら、0x4E73BB–0x4E73EA は 0x4C1690 を経て地図 +0xB4 の矩形を 0x4E34E0 で調べる。戻り値が1以外なら、開始点のキュー登録前に 0x4E7332 へ分岐して null を返す。探索を開始した後の隣接候補にも 0x4E75E3–0x4E7600 で境界判定がある。配置失敗時に呼出し元が行う yorozu の center キーの判定と地図中央への代替処理は §14、§17 を参照。
+
+**座標の条件**　0x4FACA3–0x4FACC3 と 0x4C16A4–0x4C16BC はいずれもグローバル 0x65BD9E が0、または地図 +0xE4 が非0ならそれぞれ入力のまま返す経路へ進む（0x4FAE9E、0x4C1749）。これ以外では 0x4FACA0 のキャッシュ命中時に 0x4FAD1D–0x4FAD29 で y に補正値を加える。未命中時は 0x4FAD35–0x4FAD59 で各座標を非負にした上で4の倍数に切り下げて2を加え、候補を調べる。後段の 0x4C1690 には 0x4C1700 で D3DXVec3TransformCoord を使う経路もある。生の座標だけから判定結果を決定できない。
+
+**実機合成**　探索構造 +0x3C を0、地図 +0xE4 を1、+0xB4 の矩形を左上 (0,0)・右下 (320,320) とした。ver0.67 の 0x4FACA0（末尾引数1）で下記14点はすべて入力位置のまま返った。0x4E34E0 の判定と、場外点だけを対象にした 0x4E70E0 の結果は次の通り。
+
+| 候補 | 0x4E34E0 | 0x4E70E0 |
+| --- | --- | --- |
+| (160,−6)、(160,−31)、(160,−32)、(160,−1)、(−1,160)、(−6,160)、(320,160)、(160,320) | 8点とも0 | 各点で方向0～7、全64回とも null |
+| (319,319)、(160,0)、(0,0)、(0,160)、(160,319)、(160,160) | 6点とも1 | 場内の配置探索は今回未実行 |
+
+この条件で上端から6ピクセル外れた開始点は、方向を変えても場内へ移されない。探索構造 +0x3C が非0の場合は §19 の符号付き32除算を経て負の小値が0に切り詰められる別経路。今回の試験は補正有効時、実際の地図や通常戦闘ごとの分岐選択、配置後の登録数、他バージョンを実測したものではない。
