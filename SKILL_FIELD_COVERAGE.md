@@ -7,9 +7,9 @@
 - 対象は script DAT 590件、平坦なskill 16,554定義、全unit/classにあるskill/skill2/leader_skill/assist_skill/learn/breakの既知名とskillset.memberを入口とし、next/next2/next3/next4/pair_next/just_next/afterhit/afterdeath/collisionを辿った到達候補13,009定義。親の辞書上書き・コメント除去を行う限定解析。単一の親・既知名のみで、実パーサ、シナリオ選択、使用確率、イベントによる追加等を完全再現しない。全機能の分母は今後見直す。
 - 170種類の字句属性のうちこの到達集合で163種類が出現。誤記やエンジンが読まない欄も含む。属性名と内部関数の数は別。順位は継承後の到達候補にキーが出る定義数の降順、同数時は全定義数の降順、さらに名前順。off/0/@も記述があれば数える。
 - Loader candidate: 0x599BD0–0x5A4000の広い命令範囲内のNUL終端文字列への参照候補。値名や隣接関数の参照も拾うため、対応属性の確定でも未解析数でもない。非検出は無効の証明ではない。
-- First pass = STATIC_PARTIAL（頻度順の今回の静的再照合済、未検証あり）または QUEUED（個別の既存研究があってもこの台帳のレビュー待ち）。完了条件は読み込み/型/既定値、実行/分岐/順序、通常簡易の差、実機比較、未解明の範囲を確認すること。外部実装の修正は別管理。静的解明・合成確認・実機確認を混同しない。 EVIDENCE_LINKED = existing research reviewed and indexed, not a new independent audit or gameplay validation.
+- First pass の区分は STATIC_PARTIAL（静的再照合済、未検証あり）、EVIDENCE_LINKED（既存研究への対応付け）、SEARCH_ONLY（名前検索のみ）、QUEUED（レビュー待ち）。完了条件は読み込み/型/既定値、実行/分岐/順序、通常簡易の差、実機比較、未解明の範囲を確認すること。外部実装の修正は別管理。静的解明・合成確認・実機確認を混同しない。
 - 既存の研究は [戦闘](REF_SIMPLE_BATTLE_ENGINE.md)、[技能後処理](REF_SKILL_POST_ACTION.md)、[AI](REF_BATTLE_AI_MORALE.md)、[召喚・EXP](REF_UNIT_EXP_SUMMON.md)、[DAT](REF_DAT_BEHAVIOR.md) を先に参照する。誤記候補を実装する前には該当版の認識可否を確認する。
-- 37/163 STATIC_PARTIAL; 13/163 EVIDENCE_LINKED; 113/163 QUEUED. Review states, not executable completion percentages. Next queued rank: 51. Parallel PRs #93/#94 and prior ledger states are preserved.
+- 127/163 STATIC_PARTIAL、13/163 EVIDENCE_LINKED、23/163 SEARCH_ONLY、0/163 QUEUED。全件の初回照合を実施。SEARCH_ONLY は名前の検索のみで、技能用の認識は未確定。実機比較・通常簡易の差・修正完了はこの件数に含めない。
 
 
 ### Existing research linked to the queue
@@ -26,6 +26,7 @@
 | 32-33 | [Rush interval and EXP branches](REF_SKILL_POST_ACTION.md), rank 32-33; [EXP input and V701](REF_SIMPLE_BATTLE_ENGINE.md) §31.1a | Native runtime, EX migration and growth verification |
 | 34–40; 33 supplement | [Swords, summon check, dimension bounds, EXP context](REF_SKILL_POST_ACTION.md) ; existing bright §38 and slow_per PR #66 | Runtime verification, EX comparison and remaining branches |
 | 41–50 | [待機・再使用・角度・接触・加速](REF_SIMPLE_BATTLE_ENGINE.md#rank41-50) | 通常と簡易の比較、実機検証 |
+| 51–163 | [初回照合と個別根拠](#rank51-163) | 認識保留23件、適用順と実機比較 |
 
 ## 順位表
 
@@ -81,116 +82,264 @@
 | 48 | `start_random_degree` | 1,183 | 1,358 | yes | STATIC_PARTIAL |
 | 49 | `start_degree_type` | 1,090 | 1,243 | yes | STATIC_PARTIAL |
 | 50 | `resize_s` | 1,027 | 1,171 | yes | STATIC_PARTIAL |
-| 51 | `movetype` | 1,012 | 1,254 | yes | QUEUED |
-| 52 | `pair_next` | 977 | 1,188 | yes | QUEUED |
-| 53 | `random_space` | 976 | 1,142 | yes | QUEUED |
-| 54 | `offset` | 878 | 936 | yes | QUEUED |
-| 55 | `yorozu` | 858 | 1,095 | yes | QUEUED |
-| 56 | `next_first` | 832 | 1,210 | yes | QUEUED |
-| 57 | `fkey` | 831 | 991 | no | QUEUED |
-| 58 | `rotate` | 830 | 903 | yes | QUEUED |
-| 59 | `onehit` | 819 | 1,487 | yes | QUEUED |
-| 60 | `next2` | 778 | 911 | yes | QUEUED |
-| 61 | `knock` | 778 | 881 | yes | QUEUED |
-| 62 | `knock_power` | 778 | 881 | yes | QUEUED |
-| 63 | `knock_speed` | 777 | 878 | yes | QUEUED |
-| 64 | `rush_degree` | 753 | 885 | yes | QUEUED |
-| 65 | `summon_level` | 706 | 1,081 | yes | QUEUED |
-| 66 | `send_target` | 694 | 1,264 | yes | QUEUED |
-| 67 | `height` | 630 | 809 | yes | QUEUED |
-| 68 | `special` | 620 | 1,166 | yes | QUEUED |
-| 69 | `resize_a_start` | 610 | 675 | yes | QUEUED |
-| 70 | `value` | 591 | 1,046 | no | QUEUED |
-| 71 | `rush_random_degree` | 555 | 647 | yes | QUEUED |
-| 72 | `add2` | 539 | 869 | yes | QUEUED |
-| 73 | `msg` | 452 | 656 | no | QUEUED |
-| 74 | `resize_y` | 449 | 484 | yes | QUEUED |
-| 75 | `next_interval` | 445 | 546 | yes | QUEUED |
-| 76 | `resize_start` | 425 | 485 | yes | QUEUED |
-| 77 | `just_next` | 419 | 572 | yes | QUEUED |
-| 78 | `d360_adj` | 418 | 465 | yes | QUEUED |
-| 79 | `resize_w_max` | 413 | 451 | yes | QUEUED |
-| 80 | `next_order` | 408 | 504 | yes | QUEUED |
-| 81 | `resize_x` | 384 | 422 | yes | QUEUED |
-| 82 | `resize_reverse` | 381 | 414 | yes | QUEUED |
-| 83 | `resize_s_min` | 372 | 407 | yes | QUEUED |
-| 84 | `delay` | 361 | 499 | yes | QUEUED |
-| 85 | `slide_speed` | 348 | 404 | yes | QUEUED |
-| 86 | `collision` | 341 | 365 | yes | QUEUED |
-| 87 | `resize_h_max` | 339 | 366 | yes | QUEUED |
-| 88 | `resize_s_max` | 332 | 392 | yes | QUEUED |
-| 89 | `type` | 315 | 733 | yes | QUEUED |
-| 90 | `add_per` | 315 | 353 | yes | QUEUED |
-| 91 | `slow_time` | 310 | 396 | yes | QUEUED |
-| 92 | `wait_time2` | 309 | 386 | yes | QUEUED |
-| 93 | `attack_us` | 262 | 614 | yes | QUEUED |
-| 94 | `resize_x_max` | 260 | 314 | yes | QUEUED |
-| 95 | `direct` | 254 | 415 | yes | QUEUED |
-| 96 | `resize_y_max` | 238 | 293 | yes | QUEUED |
-| 97 | `resize_a_max` | 236 | 284 | yes | QUEUED |
-| 98 | `alpha_butt` | 233 | 273 | yes | QUEUED |
-| 99 | `flash` | 223 | 295 | yes | QUEUED |
-| 100 | `shake` | 196 | 232 | yes | QUEUED |
-| 101 | `range_min` | 183 | 231 | yes | QUEUED |
-| 102 | `resize_w_min` | 181 | 198 | yes | QUEUED |
-| 103 | `resize_h_min` | 178 | 205 | yes | QUEUED |
-| 104 | `flash_image` | 174 | 242 | yes | QUEUED |
-| 105 | `flash_anime` | 172 | 240 | yes | QUEUED |
-| 106 | `hard2` | 156 | 162 | yes | QUEUED |
-| 107 | `random_space_min` | 152 | 181 | yes | QUEUED |
-| 108 | `afterdeath` | 147 | 150 | yes | QUEUED |
-| 109 | `alpha_tip` | 136 | 171 | yes | QUEUED |
-| 110 | `resize_w_start` | 135 | 152 | yes | QUEUED |
-| 111 | `resize_a_min` | 130 | 138 | yes | QUEUED |
-| 112 | `wave` | 125 | 162 | yes | QUEUED |
-| 113 | `origin` | 124 | 176 | yes | QUEUED |
-| 114 | `slide_stamp` | 120 | 144 | yes | QUEUED |
-| 115 | `resize_y_min` | 100 | 105 | yes | QUEUED |
-| 116 | `str_ratio` | 87 | 94 | yes | QUEUED |
-| 117 | `resize_x_min` | 87 | 92 | yes | QUEUED |
-| 118 | `resize_s_start` | 86 | 121 | yes | QUEUED |
-| 119 | `ground` | 76 | 82 | yes | QUEUED |
-| 120 | `drop_degree` | 69 | 95 | yes | QUEUED |
-| 121 | `resize_h_start` | 63 | 69 | yes | QUEUED |
-| 122 | `drop_degree2` | 49 | 60 | yes | QUEUED |
-| 123 | `quickreload` | 49 | 52 | no | QUEUED |
-| 124 | `next4` | 48 | 50 | yes | QUEUED |
-| 125 | `cutin` | 44 | 79 | yes | QUEUED |
-| 126 | `picture` | 44 | 79 | no | QUEUED |
-| 127 | `slide_delay` | 38 | 46 | yes | QUEUED |
-| 128 | `force_ray` | 36 | 38 | yes | QUEUED |
-| 129 | `ray` | 36 | 38 | yes | QUEUED |
-| 130 | `allfunc` | 35 | 87 | yes | QUEUED |
-| 131 | `send_image_degree` | 28 | 43 | yes | QUEUED |
-| 132 | `add_all` | 23 | 25 | yes | QUEUED |
-| 133 | `start_degree_turnunit` | 21 | 26 | yes | QUEUED |
-| 134 | `afterhit` | 18 | 19 | yes | QUEUED |
-| 135 | `start_degree_fix` | 16 | 26 | yes | QUEUED |
-| 136 | `forward` | 16 | 19 | yes | QUEUED |
-| 137 | `360adj` | 16 | 16 | no | QUEUED |
-| 138 | `follow` | 15 | 18 | yes | QUEUED |
-| 139 | `homing2` | 11 | 11 | yes | QUEUED |
-| 140 | `offset_on` | 10 | 11 | yes | QUEUED |
-| 141 | `exp` | 9 | 9 | no | QUEUED |
-| 142 | `colligion` | 8 | 8 | no | QUEUED |
-| 143 | `risize_a` | 6 | 6 | no | QUEUED |
-| 144 | `risize_interval` | 5 | 5 | no | QUEUED |
-| 145 | `talent` | 4 | 10 | yes | QUEUED |
-| 146 | `resize_x_start` | 4 | 9 | yes | QUEUED |
-| 147 | `degree_type` | 2 | 3 | no | QUEUED |
-| 148 | `bome` | 2 | 2 | no | QUEUED |
-| 149 | `homig` | 2 | 2 | no | QUEUED |
-| 150 | `magic` | 2 | 2 | yes | QUEUED |
-| 151 | `rime` | 2 | 2 | no | QUEUED |
-| 152 | `sttr` | 1 | 2 | no | QUEUED |
-| 153 | `d360adj` | 1 | 1 | no | QUEUED |
-| 154 | `foward` | 1 | 1 | no | QUEUED |
-| 155 | `gun_deley` | 1 | 1 | no | QUEUED |
-| 156 | `mprec` | 1 | 1 | no | QUEUED |
-| 157 | `quick_reload` | 1 | 1 | no | QUEUED |
-| 158 | `resizw_w_min` | 1 | 1 | no | QUEUED |
-| 159 | `rotare` | 1 | 1 | no | QUEUED |
-| 160 | `rush_interval_min` | 1 | 1 | no | QUEUED |
-| 161 | `rush_inteval` | 1 | 1 | no | QUEUED |
-| 162 | `rush_intrval` | 1 | 1 | no | QUEUED |
-| 163 | `scream` | 1 | 1 | no | QUEUED |
+| 51 | `movetype` | 1,012 | 1,254 | yes | STATIC_PARTIAL |
+| 52 | `pair_next` | 977 | 1,188 | yes | STATIC_PARTIAL |
+| 53 | `random_space` | 976 | 1,142 | yes | STATIC_PARTIAL |
+| 54 | `offset` | 878 | 936 | yes | STATIC_PARTIAL |
+| 55 | `yorozu` | 858 | 1,095 | yes | STATIC_PARTIAL |
+| 56 | `next_first` | 832 | 1,210 | yes | STATIC_PARTIAL |
+| 57 | `fkey` | 831 | 991 | no | STATIC_PARTIAL |
+| 58 | `rotate` | 830 | 903 | yes | STATIC_PARTIAL |
+| 59 | `onehit` | 819 | 1,487 | yes | STATIC_PARTIAL |
+| 60 | `next2` | 778 | 911 | yes | STATIC_PARTIAL |
+| 61 | `knock` | 778 | 881 | yes | STATIC_PARTIAL |
+| 62 | `knock_power` | 778 | 881 | yes | STATIC_PARTIAL |
+| 63 | `knock_speed` | 777 | 878 | yes | STATIC_PARTIAL |
+| 64 | `rush_degree` | 753 | 885 | yes | STATIC_PARTIAL |
+| 65 | `summon_level` | 706 | 1,081 | yes | STATIC_PARTIAL |
+| 66 | `send_target` | 694 | 1,264 | yes | STATIC_PARTIAL |
+| 67 | `height` | 630 | 809 | yes | STATIC_PARTIAL |
+| 68 | `special` | 620 | 1,166 | yes | STATIC_PARTIAL |
+| 69 | `resize_a_start` | 610 | 675 | yes | STATIC_PARTIAL |
+| 70 | `value` | 591 | 1,046 | no | STATIC_PARTIAL |
+| 71 | `rush_random_degree` | 555 | 647 | yes | STATIC_PARTIAL |
+| 72 | `add2` | 539 | 869 | yes | STATIC_PARTIAL |
+| 73 | `msg` | 452 | 656 | no | STATIC_PARTIAL |
+| 74 | `resize_y` | 449 | 484 | yes | STATIC_PARTIAL |
+| 75 | `next_interval` | 445 | 546 | yes | STATIC_PARTIAL |
+| 76 | `resize_start` | 425 | 485 | yes | STATIC_PARTIAL |
+| 77 | `just_next` | 419 | 572 | yes | STATIC_PARTIAL |
+| 78 | `d360_adj` | 418 | 465 | yes | STATIC_PARTIAL |
+| 79 | `resize_w_max` | 413 | 451 | yes | STATIC_PARTIAL |
+| 80 | `next_order` | 408 | 504 | yes | STATIC_PARTIAL |
+| 81 | `resize_x` | 384 | 422 | yes | STATIC_PARTIAL |
+| 82 | `resize_reverse` | 381 | 414 | yes | STATIC_PARTIAL |
+| 83 | `resize_s_min` | 372 | 407 | yes | STATIC_PARTIAL |
+| 84 | `delay` | 361 | 499 | yes | STATIC_PARTIAL |
+| 85 | `slide_speed` | 348 | 404 | yes | STATIC_PARTIAL |
+| 86 | `collision` | 341 | 365 | yes | STATIC_PARTIAL |
+| 87 | `resize_h_max` | 339 | 366 | yes | STATIC_PARTIAL |
+| 88 | `resize_s_max` | 332 | 392 | yes | STATIC_PARTIAL |
+| 89 | `type` | 315 | 733 | yes | STATIC_PARTIAL |
+| 90 | `add_per` | 315 | 353 | yes | STATIC_PARTIAL |
+| 91 | `slow_time` | 310 | 396 | yes | STATIC_PARTIAL |
+| 92 | `wait_time2` | 309 | 386 | yes | STATIC_PARTIAL |
+| 93 | `attack_us` | 262 | 614 | yes | STATIC_PARTIAL |
+| 94 | `resize_x_max` | 260 | 314 | yes | STATIC_PARTIAL |
+| 95 | `direct` | 254 | 415 | yes | STATIC_PARTIAL |
+| 96 | `resize_y_max` | 238 | 293 | yes | STATIC_PARTIAL |
+| 97 | `resize_a_max` | 236 | 284 | yes | STATIC_PARTIAL |
+| 98 | `alpha_butt` | 233 | 273 | yes | STATIC_PARTIAL |
+| 99 | `flash` | 223 | 295 | yes | STATIC_PARTIAL |
+| 100 | `shake` | 196 | 232 | yes | STATIC_PARTIAL |
+| 101 | `range_min` | 183 | 231 | yes | STATIC_PARTIAL |
+| 102 | `resize_w_min` | 181 | 198 | yes | STATIC_PARTIAL |
+| 103 | `resize_h_min` | 178 | 205 | yes | STATIC_PARTIAL |
+| 104 | `flash_image` | 174 | 242 | yes | STATIC_PARTIAL |
+| 105 | `flash_anime` | 172 | 240 | yes | STATIC_PARTIAL |
+| 106 | `hard2` | 156 | 162 | yes | STATIC_PARTIAL |
+| 107 | `random_space_min` | 152 | 181 | yes | STATIC_PARTIAL |
+| 108 | `afterdeath` | 147 | 150 | yes | STATIC_PARTIAL |
+| 109 | `alpha_tip` | 136 | 171 | yes | STATIC_PARTIAL |
+| 110 | `resize_w_start` | 135 | 152 | yes | STATIC_PARTIAL |
+| 111 | `resize_a_min` | 130 | 138 | yes | STATIC_PARTIAL |
+| 112 | `wave` | 125 | 162 | yes | STATIC_PARTIAL |
+| 113 | `origin` | 124 | 176 | yes | STATIC_PARTIAL |
+| 114 | `slide_stamp` | 120 | 144 | yes | STATIC_PARTIAL |
+| 115 | `resize_y_min` | 100 | 105 | yes | STATIC_PARTIAL |
+| 116 | `str_ratio` | 87 | 94 | yes | STATIC_PARTIAL |
+| 117 | `resize_x_min` | 87 | 92 | yes | STATIC_PARTIAL |
+| 118 | `resize_s_start` | 86 | 121 | yes | STATIC_PARTIAL |
+| 119 | `ground` | 76 | 82 | yes | STATIC_PARTIAL |
+| 120 | `drop_degree` | 69 | 95 | yes | STATIC_PARTIAL |
+| 121 | `resize_h_start` | 63 | 69 | yes | STATIC_PARTIAL |
+| 122 | `drop_degree2` | 49 | 60 | yes | STATIC_PARTIAL |
+| 123 | `quickreload` | 49 | 52 | no | SEARCH_ONLY |
+| 124 | `next4` | 48 | 50 | yes | STATIC_PARTIAL |
+| 125 | `cutin` | 44 | 79 | yes | STATIC_PARTIAL |
+| 126 | `picture` | 44 | 79 | no | STATIC_PARTIAL |
+| 127 | `slide_delay` | 38 | 46 | yes | STATIC_PARTIAL |
+| 128 | `force_ray` | 36 | 38 | yes | STATIC_PARTIAL |
+| 129 | `ray` | 36 | 38 | yes | STATIC_PARTIAL |
+| 130 | `allfunc` | 35 | 87 | yes | STATIC_PARTIAL |
+| 131 | `send_image_degree` | 28 | 43 | yes | STATIC_PARTIAL |
+| 132 | `add_all` | 23 | 25 | yes | STATIC_PARTIAL |
+| 133 | `start_degree_turnunit` | 21 | 26 | yes | STATIC_PARTIAL |
+| 134 | `afterhit` | 18 | 19 | yes | STATIC_PARTIAL |
+| 135 | `start_degree_fix` | 16 | 26 | yes | STATIC_PARTIAL |
+| 136 | `forward` | 16 | 19 | yes | STATIC_PARTIAL |
+| 137 | `360adj` | 16 | 16 | no | SEARCH_ONLY |
+| 138 | `follow` | 15 | 18 | yes | STATIC_PARTIAL |
+| 139 | `homing2` | 11 | 11 | yes | STATIC_PARTIAL |
+| 140 | `offset_on` | 10 | 11 | yes | STATIC_PARTIAL |
+| 141 | `exp` | 9 | 9 | no | SEARCH_ONLY |
+| 142 | `colligion` | 8 | 8 | no | SEARCH_ONLY |
+| 143 | `risize_a` | 6 | 6 | no | SEARCH_ONLY |
+| 144 | `risize_interval` | 5 | 5 | no | SEARCH_ONLY |
+| 145 | `talent` | 4 | 10 | yes | STATIC_PARTIAL |
+| 146 | `resize_x_start` | 4 | 9 | yes | STATIC_PARTIAL |
+| 147 | `degree_type` | 2 | 3 | no | SEARCH_ONLY |
+| 148 | `bome` | 2 | 2 | no | SEARCH_ONLY |
+| 149 | `homig` | 2 | 2 | no | SEARCH_ONLY |
+| 150 | `magic` | 2 | 2 | yes | SEARCH_ONLY |
+| 151 | `rime` | 2 | 2 | no | SEARCH_ONLY |
+| 152 | `sttr` | 1 | 2 | no | SEARCH_ONLY |
+| 153 | `d360adj` | 1 | 1 | no | SEARCH_ONLY |
+| 154 | `foward` | 1 | 1 | no | SEARCH_ONLY |
+| 155 | `gun_deley` | 1 | 1 | no | SEARCH_ONLY |
+| 156 | `mprec` | 1 | 1 | no | SEARCH_ONLY |
+| 157 | `quick_reload` | 1 | 1 | no | SEARCH_ONLY |
+| 158 | `resizw_w_min` | 1 | 1 | no | SEARCH_ONLY |
+| 159 | `rotare` | 1 | 1 | no | SEARCH_ONLY |
+| 160 | `rush_interval_min` | 1 | 1 | no | SEARCH_ONLY |
+| 161 | `rush_inteval` | 1 | 1 | no | SEARCH_ONLY |
+| 162 | `rush_intrval` | 1 | 1 | no | SEARCH_ONLY |
+| 163 | `scream` | 1 | 1 | no | SEARCH_ONLY |
+
+<a id="rank51-163"></a>
+
+## 51〜163位の初回照合（2026-12-15）
+
+ver0.67（EVID-0283）。原作EXEの静的照合で、通常戦闘の全経路や簡易戦闘の実測ではない。下のVAは16進、+は原則として技能オブジェクトからのバイト位置。範囲末尾は共通の上位桁を省いた。属性名を指す命令と値の格納先を分け、隣接する別属性の書込みや値名との比較を除外した。§は[戦闘の研究](REF_SIMPLE_BATTLE_ENGINE.md)、一覧と計算の訂正は[技能後処理](REF_SKILL_POST_ACTION.md)、戦力評価は[AIの研究](REF_BATTLE_AI_MORALE.md)を参照。
+
+### A　散布中心と半径（51・53・107位）
+
+§27.4の「一部の印」を特定。0x59C622–637 の swing は+49と+4Aをともに立てる。circleは+49のみ。通常生成0x54819E–1B6で+4Aが立つと局所射程を0にし、ほかは+290を使う。0x5483A5–471では+84が0なら散布を飛ばす。非0なら整数化した距離が局所射程を超える場合、先に中心を寄せる。局所射程0かつ整数化した距離が正なら発射点に寄る。射程0を無制限として元の照準点を残すと異なる。
+
+0x548480、0x5484C3の順で角度、半径に各1回乱数を使う。上側U=+84、下側L=+88とし、半径は L + trunc((U−L)×r/32768)。0x5484DD–4FCでは大小を入れ替えない。整数オーバーフローを除く。U=8、L=16、r=8192なら14。U=L≠0でも抽選を通る。座標成分は浮動小数のまま保持せず、例として0x548528–535で積に0.5を加え整数化。回復対象の選別で+88を使う経路とは別。
+
+### B　召喚倍率の後書き（55・65位）
+
+0x59BC5C–6B で summon_level を+238に格納。さらに0x59F49F–5A2で yorozu の名前と値を+338の表へ入れ、0x59F5A8–635で同名キーを検索する。終端と一致すれば書き換えを飛ばす。存在すれば0x59F63B–673で再検索し、ノード+28を+238へコピーする。コピー直前に正数かどうかの検査はない。例えば直接80、表に50が入っていればこの処理直後は50。表に0のノードが存在すれば0になる。入力からそのノードを作れる条件は別途検証が必要。実行側0x54EEDC–EF34で倍率0の場合に個体・設定を参照する経路と区別する。
+
+### C　速度上下限の符号と適用順（83・88位）
+
+0x59E495–4BEと0x59E749–772は各整数を一度doubleとして取り込む。0x59E537–55C、0x59E7E2–808で非0なら0.01倍、0なら上限+390に1000.0（0x63B038）、下限+3A8に−1000.0（0x63B030）を使う。既定定数をさらに0.01倍しない。0x54BDB7–BE05の通常更新は速度に符号付き変更量を足した後、**上限、下限**の順に制限する。寸法や透明度の順序とは異なる。有限値なら max(下限, min(上限, 加算後))。加算後−4・下限−2なら−2、加算後2・上限−2なら−2、下限5・上限3なら5。初速や移動方向の判定をこの式だけで決めない。
+
+### D　読み込み範囲外の名前（57・70・73・126位）
+
+先の文字列候補範囲外にも技能の参照がある。fkeyは一覧構築、valueは戦力評価、msgは発動後、pictureはカットイン作成時に読む。別のローカル抽出で同名を1件にした16,545技能では、msg単独キーを持つ39件、人別キーを持つ408件、両方10件で和集合437件。pictureは共通キー0件、人別キー59件。順位表の属性名にまとめた時点で人別の接尾辞は見えなくなる。これらは到達件数ではない。
+
+0x4211B1–205で picture@ に識別子を連結し、技能から得た文字列をコピー。0x421245で長さが非0なら終了側へ。空なら0x42126C–27Dで技能の共通 picture の**存在**を調べ、あれば0x42128E–2B8でその値を使う。無い場合だけ0x4212D9–303で個体+1C8を起点に picture@cutin を0x585AD0で引く。共通欄が存在して空のとき、さらに個体側を読む分岐はここにはない。特殊記法が存在判定前にどう正規化されるか、画像欠落時の処理は保留。
+
+### E　文字列候補の限界
+
+SEARCH_ONLY は原作の名前検索まで進めた段階。EXE全体でASCIIの小文字名と終端NULの連続を検索し、直前が英数字または下線なら独立名から除外。表中の「独立名なし」はこの検索条件に限る。例えば degree_type は start_degree_type の末尾にのみ一致し、その途中を指す絶対アドレスも見つからない。文字列の動的構成や別版は除外できない。名前が存在しても別構造用や値名だけの可能性がある。誤記らしい綴りを自動で有効化する根拠にはしない。
+
+### 順位別の根拠と未確認点
+
+|順位|属性|命令VAまたは照合方法|確認範囲|
+|---:|---|---|---|
+| 51 | `movetype` | 59C52B–657 | arc=+46、throw=+46/47、drop=+48、circle=+49、swing=+49/4A。+1FCの設定経路も異なる。 |
+| 52 | `pair_next` | 59A80F–83C | +E4の文字列。just_nextのリストと別。通常の入口・突撃での発火順は分ける。 |
+| 53 | `random_space` | 59C928–93C | +84。生成0x5483A5で非0なら射程補正と2回の抽選。下記A。 |
+| 54 | `offset` | 59C9C7–CACC | +12Cの一覧が非空なら+1FDを立てる。単独onの一覧処理とフラグを区別。 |
+| 55 | `yorozu` | 59F49F–F5A2 | +338に名前と数値を登録。召喚倍率の上書きは下記B。 |
+| 56 | `next_first` | 59C301–340 | +26F。通常接触0x54DB09のnext_intervalとの組合せを参照。 |
+| 57 | `fkey` | 58DCAA–AF | 一覧後処理でskillのキーを引く。0x594010のclass用とは別。§28.4。 |
+| 58 | `rotate` | 59D5CC–634 | +3C0へ度換算。0x59D3DDはwaveの値名との比較。 |
+| 59 | `onehit` | 59B7C9–808 | +1CC。接触終了フラグと当たり間隔を区別。§41。 |
+| 60 | `next2` | 59E8CD–948 | +A8一覧。一件選択と複数生成を区別。 |
+| 61 | `knock` | 59B6D3–E2 | +1E8。非致死時の0x578431以降を参照。 |
+| 62 | `knock_power` | 59B76F–79C | +1F8。乱数の幅は値+1、対象のno_knockと比較。 |
+| 63 | `knock_speed` | 59B70F–742 | +1F0へ0.01倍。発生判定とは別。 |
+| 64 | `rush_degree` | 59C771–79E | +7C。0x550223の固定角優先、中央補正の整数化に注意。 |
+| 65 | `summon_level` | 59BC5C–6B | +238。0x59F673の後書きあり。下記B。 |
+| 66 | `send_target` | 59B83E–87D | +1CD。子のhoming、親のjoint_skillと区別。 |
+| 67 | `height` | 59CF2F–3E | +2B4。突撃の高さと弾道での用途を分ける。 |
+| 68 | `special` | 59A2DA–398 | +4C。onは1、整数取得は別枝。0x57BC10の判定とは別。 |
+| 69 | `resize_a_start` | 59E0B3–E28E | +378。個別0なら共通開始。 |
+| 70 | `value` | 587DF3–E14 | skillの整数を戦力評価で加算。0x587F15の個体値と別。 |
+| 71 | `rush_random_degree` | 59C7C8–7F5 | +80。通常の0x55028Dは固定角分岐を通らない側。 |
+| 72 | `add2` | 59E81C–897 | +158一覧。状態異常の抽選と召喚候補の解釈は別。 |
+| 73 | `msg` | 57BFE5–C0B4 | 人別名と共通名を区別。§23.5、下記D。 |
+| 74 | `resize_y` | 59DB8F–BAC | +358。高さの変更量。上下限・開始とは別。 |
+| 75 | `next_interval` | 59C3EB–418 | +274。0x54DB09で0のときの接触連鎖を確認。 |
+| 76 | `resize_start` | 59DFC7–E2B3 | 個別開始が0のときの共通値。§44.2。 |
+| 77 | `just_next` | 59EA35–AB9 | +100一覧。入口同時発生の全経路は未確定。 |
+| 78 | `d360_adj` | 59D643–6A5 | +3B8へ度換算。rotateの+3C0とは別。 |
+| 79 | `resize_w_max` | 59E315–334 | +380。x側0のときの幅上限候補。 |
+| 80 | `next_order` | 59C376–3B5 | +270。選択順の保持単位は実機照合を残す。 |
+| 81 | `resize_x` | 59D872–88F | +350。幅の変更量。高さは+358。 |
+| 82 | `resize_reverse` | 59D7A0–7B4 | +34C。絶対活動番号による反転は§44.2。 |
+| 83 | `resize_s_min` | 59E749–807 | +3A8。符号付きの速度下限。下記C。 |
+| 84 | `delay` | 59C179–18D | +20C。0x57BE30の行動待ち。名前付きgun_delayと別。 |
+| 85 | `slide_speed` | 59AB9F–BCE | +258へ0.01倍。技別の適用は滑走処理参照。 |
+| 86 | `collision` | 59A883–8B0 | +168の文字列。none/offと実在する連鎖先を区別する。 |
+| 87 | `resize_h_max` | 59E3E7–406 | +384。y側0のときの高さ上限候補。 |
+| 88 | `resize_s_max` | 59E495–55C | +390。速度上限。下記C。 |
+| 89 | `type` | 59FC5E–90 | skillから整数取得、2と3を比較。0x5A0B8Cでも取得。表示経路だけで全効果を説明しない。 |
+| 90 | `add_per` | 59BBCA–BFC | +230。状態異常の乱数ゲートは§26.4。 |
+| 91 | `slow_time` | 59C085–116 | +208。整数0を1にした後で別途off比較。 |
+| 92 | `wait_time2` | 59BCF2–D1F | +240。符号と待機カウンタの詳細は§27.5a。 |
+| 93 | `attack_us` | 59A4AF–4D8 | +70。対象列の分岐と重複は§26。 |
+| 94 | `resize_x_max` | 59E2AC–2C1 | +380。0ならw側を読む。直前の+37Cへの書き込みは速度開始。 |
+| 95 | `direct` | 59D44E–5A4 | +3B0と+3B1を区別。§30。 |
+| 96 | `resize_y_max` | 59E386–395 | +384。0ならh側を読む。 |
+| 97 | `resize_a_max` | 59E458–531 | +388。0なら255。初期透明度とは別。 |
+| 98 | `alpha_butt` | 599E0C–2F | +A00へ百分率換算。先端とは別。 |
+| 99 | `flash` | 59BA11–3E | +248。命中光の設定。画像名・枚数とは別。 |
+| 100 | `shake` | 59AD4B–DDE | +268。onの枝は30、整数指定もある。 |
+| 101 | `range_min` | 59CFC5–FF2 | +298。回復判定の+88とは別。 |
+| 102 | `resize_w_min` | 59E5D1–5F0 | +398。x側0のときの幅下限候補。 |
+| 103 | `resize_h_min` | 59E6A3–6C2 | +39C。y側0のときの高さ下限候補。 |
+| 104 | `flash_image` | 59EFB7–F059 | 画像名の存在確認と取得。直前の+6F0は枚数。 |
+| 105 | `flash_anime` | 59EF13–FC1 | +6F0。未検出なら+3E8、符号付きで−32〜32へ制限。 |
+| 106 | `hard2` | 59B5D7–681 | +1C8。onは1。hardのon=4と別。 |
+| 107 | `random_space_min` | 59C969–996 | +88。散布下限と回復時の最小距離に使う。下記A。 |
+| 108 | `afterdeath` | 59A8F7–998 | +184の文字列と+1BCの整数を別取得。 |
+| 109 | `alpha_tip` | 599D82–DA8 | +9F8へ百分率換算。0x599D68の+24は別の値。 |
+| 110 | `resize_w_start` | 59E18A–270 | +370。x開始が0のときにwを試し、さらに0なら共通値。 |
+| 111 | `resize_a_min` | 59E70C–7DC | +3A0。w/h下限の4への補完とは別。 |
+| 112 | `wave` | 59D203–314 | on/free分岐で値を0.01倍し度換算して+2F8へ。 |
+| 113 | `origin` | 59AEBC–EF7 | +45。homingの値名originとは別。 |
+| 114 | `slide_stamp` | 59AC53–D03 | +264。onは1、整数指定は別枝。 |
+| 115 | `resize_y_min` | 59E642–651 | +39C。0ならh側を試す。 |
+| 116 | `str_ratio` | 59CDAC–DFB | +280と+288。混合威力の訂正は技能後処理を参照。 |
+| 117 | `resize_x_min` | 59E570–57F | +398。0ならw側を試す。 |
+| 118 | `resize_s_start` | 59E10C–2B3 | +37C。個別0なら共通開始。 |
+| 119 | `ground` | 599E72–ECA | +9F5のフラグを確認。配置後の寿命は§44。 |
+| 120 | `drop_degree` | 59D0CB–E0 | +310へ度換算。二つ目の角度とは別。 |
+| 121 | `resize_h_start` | 59E201–27E | +374。y開始が0のときにhを試す。 |
+| 122 | `drop_degree2` | 59D10D–140 | +318へ度換算。落下の左右判定を別途照合。 |
+| 123 | `quickreload` | 全体検索 | 独立名なし。別版との混同に注意。 |
+| 124 | `next4` | 59A727–754 | +C8の文字列。期限と検出成功の発火条件は別。 |
+| 125 | `cutin` | 59AE27–E3C | +26Cと0x59F41Dの+328一覧を区別。 |
+| 126 | `picture` | 4211B1–132A | 人別指定、共通名の存在、個体定義の順。下記D。 |
+| 127 | `slide_delay` | 59ABFC–C25 | +260。行動後のdelayと別。 |
+| 128 | `force_ray` | 59F310–331 | +324。ray色の格納とは別。 |
+| 129 | `ray` | 59F297–302 | +320を0にして構成要素をOR。 |
+| 130 | `allfunc` | 59CC4F–C70 | +44。回復対象全体の抽出は§16。 |
+| 131 | `send_image_degree` | 59B8B3–8F2 | +1CE。send_targetの+1CDと別。 |
+| 132 | `add_all` | 59BB55–B94 | +234。全適用と候補抽選は§46。 |
+| 133 | `start_degree_turnunit` | 59B1A4–1E3 | +2D8。発射元の条件は§27.2a。 |
+| 134 | `afterhit` | 59A9CA–9F7 | +1A0の文字列。実命中者と照準先を区別。 |
+| 135 | `start_degree_fix` | 59B0EA–117 | +2D4。homing2の活動開始は§28.1a。 |
+| 136 | `forward` | 59BA6B–AAA | +26D。force_fireと異なる欄。 |
+| 137 | `360adj` | 全体検索 | 独立名なし。d360_adjと区別。 |
+| 138 | `follow` | 59B928–999 | +1D0。onは1、ほかは整数取得。 |
+| 139 | `homing2` | 59B412–427 | +1E0。保存座標と整列終了は§28.1a。 |
+| 140 | `offset_on` | 59BAE0–B1F | +1FD。offset一覧からも立つ。§30.3。 |
+| 141 | `exp` | 58A476,58A5AC | expの参照あり。技能のexp_perと同一とは未確認。 |
+| 142 | `colligion` | 全体検索 | 独立名なし。collisionと区別。 |
+| 143 | `risize_a` | 全体検索 | 独立名なし。resize_aと区別。 |
+| 144 | `risize_interval` | 全体検索 | 独立名なし。resize_intervalと区別。 |
+| 145 | `talent` | 59A3E5–431 | skillの文字列を+50へコピーする経路。利用箇所は保留。 |
+| 146 | `resize_x_start` | 59E006–270 | +370候補。0ならw開始、さらに共通値へ。 |
+| 147 | `degree_type` | 全体検索 | 独立名なし。start_degree_typeの末尾のみ。 |
+| 148 | `bome` | 全体検索 | 独立名なし。bomと区別。 |
+| 149 | `homig` | 全体検索 | 独立名なし。homingと区別。 |
+| 150 | `magic` | 59CCFD–D12 | magicはstrの値比較から+27Cに2を置く。独立した技能キーの証拠ではない。 |
+| 151 | `rime` | 全体検索 | 独立名なし。timeと区別。 |
+| 152 | `sttr` | 全体検索 | 独立名なし。属性と威力のどちらを意図したか未確定。 |
+| 153 | `d360adj` | 全体検索 | 独立名なし。d360_adjと区別。 |
+| 154 | `foward` | 全体検索 | 独立名なし。forwardと区別。 |
+| 155 | `gun_deley` | 全体検索 | 独立名なし。gun_delayと区別。 |
+| 156 | `mprec` | 全体検索 | mprecは文字列あり。名前を直接指すコードと技能用の解釈は未特定。 |
+| 157 | `quick_reload` | 全体検索 | 独立名なし。quickreloadも別途検索。 |
+| 158 | `resizw_w_min` | 全体検索 | 独立名なし。resize_w_minと区別。 |
+| 159 | `rotare` | 全体検索 | 独立名なし。rotateと区別。 |
+| 160 | `rush_interval_min` | 全体検索 | 独立名なし。rush_intervalとの関係未確認。 |
+| 161 | `rush_inteval` | 全体検索 | 独立名なし。rush_intervalと区別。 |
+| 162 | `rush_intrval` | 全体検索 | 独立名なし。rush_intervalと区別。 |
+| 163 | `scream` | 589061,589118 | screamの参照あり。技能からの取得は未確認。 |
