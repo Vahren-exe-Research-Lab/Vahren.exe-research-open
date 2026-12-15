@@ -89,3 +89,36 @@
 `0x55B030`は既保存B primary（原資料は非公開）の無効flag検査/設定と後段呼出を事典に採録しました。新規の原作解析ではありません。下位の空間処理や全死亡グラフを、この短いcallee契約から確定しません。
 
 同チャットの`0x589150`退却メッセージ/乱数の報告は、発言単体に対象buildの明示がなく、今回は正式な関数項目にしません。本文検索と候補票（原資料は非公開）から確認でき、版対応・実機動作は未確認です。
+
+## Skill metadata: ranks 29-31 (2026-12-15, STATIC / FILE / MODEL)
+
+This is an independent bounded re-read of ver0.67 (EVID-0283) and corresponding V701 instructions, not a runtime or pixel-equivalence test. The earlier wiki-supported reverse-layer-order note above and rank 06 hide_help in [skill post-action](REF_SKILL_POST_ACTION.md) remain valid; do not count them as new discoveries. See the [frequency ledger](SKILL_FIELD_COVERAGE.md).
+
+### Name and help: separate metadata lookups
+
+- ver0.67 at 0x59FB3A-71 obtains the skill ScriptData pointer (+A08h), requests the skill/name string (0x4647D0) and copies its returned string. V701 0x556DB2-DFB uses +9B4h and 0x456990. Neither local copy helper adds an ID fallback; whether the underlying property accessor itself supplies a fallback is unverified. Do not equate the displayed name with the internal reference ID.
+- The help builder at 0x5A0C2D-9A reads the name via 0x46A9F0; the name contribution is omitted when the returned string length is zero. V701 0x5579E2-0x557A34 calls 0x45DF70 and tests returned string length before adding the formatted name. This does not imply an entirely empty tooltip. The six ver0.67 help lookups at 0x5A0F71, 0x5A1538, 0x5A1E81, 0x5A2551, 0x5A2AB1, 0x5A2EE3 have corresponding V701 references at 0x557DB3, 0x5582B3, 0x558ABE, 0x5591D8, 0x55963C, 0x559B0F. The latter each call 0x456990 and append returned text via 0x423720. The existing rank 06 report establishes the ver0.67 hide_help behavior; this pass does not establish all V701 hide_help branches.
+
+### Icon: list construction is separate from composition
+
+| Step | ver0.67 | V701 |
+|---|---|---|
+| Read skill/icon list with zero default argument | 0x5A00B2-0x5A00C9 | 0x5573AE-0x5573C5 |
+| Collect string and integer in forward order | 0x5A0140-0x5A01CA (record +4h/+20h) | 0x557411-43D (+4h/+1Ch) |
+| Positive compiled special field gate | 0x5A01D2-0x5A0206 (+4Ch) | 0x55743F-469 (+44h) |
+| Append special layer with integer 0 | 0x5A022D-0x5A0299 | 0x5574A9-BC |
+| Fetch back string and append integer 0 | 0x5A02A0-0x5A0355 | 0x5574BC-0x55752A |
+| Invoke compositor | 0x5A037E -> 0x424020 | 0x557546 -> 0x421350 |
+
+Both special branches request the setting skillicon_special with default engine filename @special.png. The unconditional back lookup uses the skill's ScriptData; the string may be empty. The list is therefore explicit icon layers, optional special layer, then back layer. The compositor first checks a cache and may return a cached object (ver0.67 0x424086-B6; V701 0x4213BA-CD). Cache-key equivalence and invalidation remain unverified.
+
+Both compositors construct a 24 x 24 surface (0x4240E0-F0 / 0x4213DA-EA), then start at list count minus one (0x424150-77 / 0x421447-6E). The reverse loops decrement the record offset by 28 / 24 bytes and the index by one (0x4242F5-FA / 0x4215F8-FC). Empty string entries and failed image loads bypass the draw. Consequently back is below special, and the first explicit icon is uppermost among successfully loaded layers. Missing middle images must not reorder the surviving ones.
+
+- ver0.67 0x42426B-0x4242A9 and V701 0x42154B-0x421590 select the imported TransparentBlt when the entire associated integer is zero, otherwise AlphaBlend with its low byte as the constant-alpha parameter. The zero test is on the full integer, not only its low byte. For example, 256, if it reaches this stage, follows the alpha branch with byte 0, whereas 0 follows the color-key branch. This is a local instruction contract, not a claim that the parser accepts all out-of-range inputs. Exact source color-key and per-pixel alpha behavior, scaling and rounding are not established here.
+
+### Bounded file and model verification
+
+- 590 script DAT members, comment-stripped flat skill-block regex, 16,554 blocks: explicit line-level name 2,202, icon 2,348, help 2,227, special 574; back 0. These counts are NOT the inherited/reachable ledger denominators. Among explicit icon lines, comma field counts 1/2/3/4/5/6/7 are 45/403/866/633/387/12/2; 895 lines contain a star, with 1,111 numeric star suffixes. The scan is lexical and does not establish parser normalization, duplicate keys, inheritance or actual rendering. In particular the original text uses comma fields; the earlier wiki notation with parentheses is explanatory rather than a claim that parentheses occur in these DAT lines.
+- STATIC: 72/72 selected instruction checks, 28/28 string checks and 6/6 import checks across the two PE32 builds.
+- MODEL: 1,036 draw-schedule comparisons over 0-3 distinct explicit entries, absent/failed/loaded states, integers 0/1/255/256 and optional special/back. Reverse traversal and an independent reversed-list reference agreed; forward-order traversal disagreed in 923 cases. This checks schedules, not pixel output, Windows API success, or original runtime behavior.
+- Remaining: name fallback inside accessors, numeric suffix normalization, context and cache key, missing/empty assets and alpha pixel behavior in the original runtime, full V701 description branch behavior and external implementation validation. No original files, image contents or private evidence links are included.
