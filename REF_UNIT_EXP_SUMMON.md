@@ -357,3 +357,51 @@ ver0.67添付ZIP内の595個の.dat拡張子のメンバーをCP932として読�
 2. 自身にtype1を持つ同一召喚定義を部隊キーなし/既存部隊/新規部隊/親部隊なしで生成し、初期能力・耐性を観測。新規部隊の1体目と後続も分ける。
 3. 通常/簡易の同一召喚、先頭死亡済みだが部隊ベクタに残っている場合、イベント中のstatus追加・削除を試験する。戦闘終了後は状態異常を引き継がない（戦闘REF §56.8のユーザー報告と初期化確認）。通常戦闘終了と途中保存・再開は別契約。
 以上の動的試験は未実施。直接参照監査と局所命令の追跡、限定DAT集計を根拠とし、間接呼出しの網羅や完全互換を保証しない。
+
+## 17. V701 normal summon placement and activation cross-check (2026-12-15, STATIC)
+
+This is a cross-version extension of sections 14 and 15, not a new discovery of
+the ver0.67 path. The supplied ver0.67 (EVID-0283) and Vahren701 ZIP members were
+read locally as PE32 and decoded with Capstone. No original data or file
+fingerprints are included. The following V701 addresses were not found in the
+checked main copies of this report, REF_SIMPLE_BATTLE_ENGINE.md,
+REF_SKILL_POST_ACTION.md or the reference index.
+
+| Event | ver0.67 (previously documented) | V701 (direct instruction check) |
+|---|---|---|
+| Projectile-origin summon, rush=0 | 0x54DF33-4B | 0x510807-1D: projectile rectangle x midpoint and y bottom, call 0x511030 |
+| Construct child | 0x54F07A | 0x511926 -> 0x5266B0 |
+| Join selected troop if present | 0x54F096 | 0x51193D-44 -> 0x523AD0 |
+| Find placement | 0x54F0E1 | 0x51196A -> 0x4D3BA0, then 0x51199F -> 0x4C0960 |
+| No placement, center key absent | 0x54F164-185 | 0x5119AC-0x511A54: lookup of center (string VA 0x631414), absent -> child virtual +0x58, skip reservation and link |
+| No placement, center key present | 0x54F18A-218 | 0x511A59-0x511AE1: center of map rectangle at battle context +0x1EEDE8, call 0x4D3BA0 again and use returned pair |
+| Reserve child | 0x54F239 | 0x511AFB: virtual +0x54 with mode=1, coordinates, parent direction value |
+| Parent-child registration | 0x54F245 | 0x511B17 -> 0x4348F0 with parent vector at +0x168 (child pointer) |
+| Arrival changes phase from -1 to 0 | 0x54F5FB | 0x511F3B-5B: compare x midpoint and y bottom with destination, write phase +0x8C=0 |
+| Activate child | 0x54F66D-688 | 0x511FC5-DD: if phase equals Skill+0x268, virtual +0x54 with mode=2 |
+| Finish threshold | 0x54F68A-6A6 | 0x511FE9-0x512006: phase >= Skill+0x268 + Skill+0x390 * Skill+0x394 |
+
+The V701 update entry is 0x511DD0. During phase -1 it reads the double at
+Skill+0x258; the zero-speed fallback at 0x511E41 loads the double 8.0 from
+0x6400B8. On phase 0, 0x511F7E-0x511FC2 changes the effect dimensions,
+repositions it at the destination and resets the animation counter. The
+activation comparison occurs before the finish comparison. Arrival returns
+from the phase -1 branch; arrival itself is not the phase-0 update.
+
+The order of construction, placement failure handling, reservation, registration
+and later activation is therefore shared by the two inspected versions.
+In V701, absence of the center key is tested as a lookup result rather than a
+comparison of a parsed boolean. Do not treat center=off and key absence as
+equivalent without verifying the DAT-to-yorozu parser. The center fallback calls
+a position helper but does not repeat the same child-placement search locally.
+This is not proof that every fallback cell is usable or that all children can
+be successfully activated. Exact geometry of the helper, the treatment of
+negative range/time, cleanup balance on failed placement, and behavior if the
+parent dies before arrival still require further analysis and game tests.
+
+Validation: 28 distinct address checks (12 ver0.67 and 16 V701) passed after
+correcting one initial address assertion: 0x54F601 is the epilogue, not the
+phase store, which is 0x54F5FB. The V701 center string and fallback double
+were separately read. This is a static comparison; no game run or visual
+comparison was performed. The original binaries were read in place, not
+copied into the research checkout.
