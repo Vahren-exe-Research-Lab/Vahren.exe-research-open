@@ -32,7 +32,7 @@ UnitDef	0xE8	u8	isFront	前線の印	静的確認	F§70.3
 UnitDef	0xFC	vec	skillsBack	技能の追加リスト（後ろに付く分）	静的確認	F§24.2, §24.5
 UnitDef	0x10C	vec	skillsFront	技能の追加リスト（前に付く分）	静的確認	F§24.2, §24.5
 UnitDef	0x11C	vec	items	アイテム名の列（セーブの札 item_skill）	静的確認	F§79.5
-UnitDef	0x130	map	map130	文字列→u32 の表（先頭ノード）。各 Unit に同じ 64〜65 個のキー（bara, build …）、値 0〜10。意味は未確認	静的確認	S1101§4
+UnitDef	0x130	map	map130	基礎属性耐性表（文字列→u32、セーブ実測値0〜10）。0x57348B〜49Bで実行中Unit+0x13Cへ要素をコピーし、0x576E30が実行中の表を検索する。戦闘中の補正後耐性・状態異常ゲージとは別	静的確認	S1101§4; REF_SIMPLE_BATTLE_ENGINE.md §56; REF_SAVE_FORMAT.md §4
 UnitDef	0x13C	str	movetype	移動タイプ（movetype）	静的確認	F§24.4
 GameManager	0x1B8	struct	ctx	ユニット定義などを持つ文脈（ctx）。埋め込み	実機確認	F§91
 GameManager	0x4C4	map	numVars	DAT の数値変数の表	実機確認	W(work_dat_ui_context.h), F§90
