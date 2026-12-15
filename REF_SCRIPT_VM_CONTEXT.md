@@ -22,3 +22,87 @@ Authoritative owners: data/T005_FORMAL_GRAMMAR.md, exe/T006_TARGET_DISPATCH.md, 
 - IMPORTANT ERRATUM: older T009 checkpoint32 said no initial capacity24 clamp at an early write site. Later checkpoint33 found 0x45C4EA..0x45C509 post-override MAX24 for scenario spot_capacity and war_capacity, with no minimum clamp on negative signed values. support_range/my_range/myhelp_range get MIN1. Spot-specific capacity zero falls back to scenario value before MAX24, and negative Spot.capacity can remain negative.
 - Target hardcoded fallback values differ from newer Vahren701 and independent 2017 code (e.g. employ_range target1 vs independent2, btl_unitmax target500 vs independent300). Do not import newer defaults into ver0.67. Source: data/T009_CONTEXT_MODEL.md, native fallback/typed consumer sections and checkpoint33 correction.
 - REIMPLEMENT/VERIFY: execute duplicate resolution per key, then typed compile and late normalization; identify actual legal scene state and downstream negative-value behavior before Golden. Old game gameplay PASS0, strict MATCH0.
+
+## 4. イベント演出命令：画像の寿命・全画面フェード・カメラ・待機（2026-12-15、STATIC / FILE / MODEL）
+
+対象：新約迫真戦記ver0.67同梱の通常PE32（公開証拠ID EVID-0283、2,910,720 bytes）、比較用Vahren701同梱PE32（2,957,824 bytes）。配布ZIPから実行ファイルを取り出し、objdumpのx86 Intel表記・PEセクション対応・文字列・定数・ジャンプ表を読み取り専用で照合した。以下は特記しない限りver0.67のVA。§2の既知wait opcodeを引数なしの場合まで追補し、既存の戦闘技cutinや音声フェードと区別する。STATICは局所命令の観察、FILEはDATの限定字句走査、MODELは独立した数式の検算。ゲーム実行・描画の一致・全場面の挙動は未確認。
+
+### 4.1 登録名とディスパッチ
+
+ver0.67の登録0x4A01D5–0x4A1243、ディスパッチ0x4A1310の表0x4A635C。Vahren701のディスパッチ0x49650C・表0x49C124を照合。以下の命令のopcodeは両版で一致したが、全実装の一致を意味しない。
+
+| 登録名 | opcode | ver0.67ハンドラ入口 | Vahren701ハンドラ入口 |
+|---|---:|---|---|
+| wait | 9 | 0x4A17D8 | 0x496A88 |
+| erase | 16 | 0x4A1F48 | 0x497382 |
+| fadeout / fadein | 20 / 21 | 0x4A2265 / 0x4A22D7 | 0x497949 / 0x4979CD |
+| shake | 25 | 0x4A27B7 | 0x49809A |
+| backScroll / scrollSpeed | 28 / 29 | 0x4A28C5 / 0x4A28E4 | 0x49818C / 0x4981AA |
+| scroll / scroll2 | 30 | 0x4A290A | 0x4981DC |
+| image / face / picture / picture2 | 47 | 0x4A3BFE | 0x499888 |
+| face2 | 48 | 0x4A41D6 | 0x499EE6 |
+| showImage / showFace / showPict | 49 | 0x4A4885 | 0x49A631 |
+| hideImage | 50 | 0x4A4D57 | 0x49AB0F |
+| showPicture / hidePicture | 54 / 55 | 0x4A529F / 0x4A56A8 | 0x49B0DD / 0x49B467 |
+
+同じopcodeでも命令名を再検査する分岐がある。特にpicture2、scroll2を単純な別名へ畳み込まない。face2とshowPicture/hidePictureは入口のみ確認し、以下の画像規約を自動的に適用しない。
+
+### 4.2 画像表示・個体識別・消去
+
+- opcode47の短形式（1～2引数、0x4A3BFE–0x4A3CFE）は新規表示ではない。第1引数を評価（0x49C450）した完全名で文脈+0x1EEC0Cの同名範囲を取得（0x49F410）し、各要素の画像へ符号反転したduration（省略20）を0x543CA0に渡して消去側のフェードを予約し、該当登録を除去する。3引数以上は新規表示の分岐。負・0の特殊durationは通常の正値と区別して追試する。
+- opcode47の長形式：picture(name,x,y[,layer[,duration[,w,h[,alpha]]]]) の局所規約。x,yは画面幅/高さに対する百分率で、中心アンカー。layer省略0（画像+0x18）、duration省略20、w,h省略又は0は画像元寸法、正はpx、負は元寸法に対する絶対値の百分率。alpha省略255（画像+0x20）。0x4A3D34–0x4A4089を照合。寸法の分岐条件は引数数>=6なのに第7引数も読むので、幅だけの6引数形式の安全性は未確認。幅と高さを対で扱う。
+- 0x4A3E0B–0x4A3E6Eは評価済み名前の最初の@より前を画像読込みに使う。一方0x4A4170–0x4A419Eは完全名で登録する。よって資産IDと表示インスタンスの検索キーは区別する。文字列変数を表す@とは評価段階が別。
+- picture2は0x4A3E8A–0x4A3EC7で資産フォルダをpictureに変更し、画面内への位置補正を無効にする。0x4A40BA–0x4A4118：通常のpictureでは画面幅W・画像幅w・指定xに対して、L=trunc(W*x*0.01+0.5)-trunc(w/2)、L=max(0,L)、L+w>=WならL=W-w。縦も同様。画像が画面より大きい場合は最後に負の位置になり得る。picture2ではこの補正を飛ばす。例えばW=800,w=200,x=0なら通常0、picture2は-100。負座標の丸めは単純なfloorや負の四捨五入とは異なる。
+- opcode49（0x4A4885–0x4A4D57）は別の座標規約。x,yが非負なら画面左上からのpx、負なら画面寸法に対する絶対値の百分率。画像左上を指定し、中心補正・画面内クランプを行わない（0x4A48DF–0x4A4949、0x4A4C8C–0x4A4CB5）。showImage / showFace / showPictの資産接頭辞はそれぞれimage/、face/、picture/（0x4A4A33–0x4A4AC2）。hideImageはopcode50の0x4A4D57–0x4A4E49で同名範囲のフェード予約と登録除去を行う。
+- eraseはopcode16の0x4A1F48からPlayerの0x52BFF0を引数0で呼ぶ。このハンドラはDAT引数を参照しない。0x52C019–0x52C069の+0x45Eフラグ、0x52C0E0–0x52C154の型・場面による分岐、0x52C164以降の会話ウィンドウ処理を確認した。名前付き画像のフェード除去経路と異なり、すべての画像を一律破棄する命令と定義できない。全場面の残留対象はVERIFY。
+
+### 4.3 個別画像のフェードと全画面フェード
+
+個別画像の0x543CA0はsigned durationを受け、+0x10に絶対値、+0x14に非負のとき1（出現側）、+0x18に画像のその時点のalphaを保存。出現側は画像を描画登録しalphaを0にする。0x543CF0の更新はkを先に増やす。正の長さN、保存alpha Aが0..255なら、出現側はtrunc(A*k/N+0.5)、消去側はtrunc(A*(N-k)/N+0.5)。k==Nで出現側はAに確定、消去側は描画登録解除（0x4C5C40）と画像解放。k>=Nで更新物を解除する。0x543CA0の長さに最小10のクランプはない。0は後段除算の分母になるため通常の即時表示/消去と決めつけない。
+
+全画面fadeout/fadeinは別の実体である。opcode20/21はduration省略20、0x543AE0で最小10。0x543A30が黒い全画面矩形（0x542DB0、矩形+0x18=100）を作り、出現する黒幕の初期alphaは0、消える黒幕の初期alphaは255。0x5433D0は描画と更新を登録し、文字列sheetの集合処理を呼ぶ。両コマンドはAL=1を返す（0x4A22D0、0x4A235B）。VMの全場面の停止時間は呼出側も含めて別途検証する。
+
+0x543B10の更新では、fadeout側に限り0x87F650!=0、又は0x87F5D0!=0かつ0x87F6F0!=0で進行を保留する（フラグの完全な意味は未確定）。進行できる更新ではkを加算してq=min(255,trunc(255*k/N+0.5))を計算し、fadeoutはq、fadeinは255-qとする。完了時に255/0を明示設定する。例えばN=20,k=10なら全画面のout/inは128/127、A=255の個別画像のout/inは128/128になる。丸め順序も異なる。
+
+fadeoutのID10001（0x431F90）、fadeinのID10000（0x48A590）では、fadeout完了側0x543C52–0x543C6Dが更新物を解放フラグ0で登録解除し黒幕を残す。fadein入口0x4A22FB–0x4A2325はグローバル0xAC08F8にある旧黒幕を描画解除・解放してから新しいalpha255の黒幕を生成。fadein完了側0x543C6E–0x543C8Aは描画解除と更新物の解放を行う。よって黒幕保持と次のfadeinを単なる同一の連続補間に畳み込まない。重複・割込み・例外経路はVERIFY。Vahren701でもfadeout/fadeinの入口（表）と0x505A00の最小10、0x505A20の更新を照合した。
+
+
+### 4.4 scroll・backScroll・waitの協調
+
+scrollとscroll2はopcode30だが、0x4A290A–0x4A294Dが命令名scrollを再検査し、通常scrollだけが現在の画面原点（文脈のカメラ+0x14/+0x18）を0xB138BC/C0へ保存する。scroll2はこの保存を行わない。backScroll（0x4A28C5–0x4A28E4）は保存値を0x5202E0へ渡す。保存域は0x4A12A7–0x4A12B3で初期化される1組の座標であり、復帰先のスタックではない。通常scrollを重ねると直近の原点が保存される。
+
+scrollの2引数経路0x4A295E–0x4A29AFは座標変換0x4C1770を介す。1引数経路0x4A29B6–0x4A2ABCは名前の検索0x49E490/0x49E6B0/0x49E780、さらに別の参照解決を試み、得た矩形の中心を0x5202B0へ渡す。0x5202B0は画面半幅・半高さを引いて画面左上の目標に変換する。0x5202E0は地図/表示範囲に基づく境界補正の後、Player+0x438/+0x43Cに目標座標、+0x440に初期速度係数0.33（定数0x63B1B8）を設定する。backScrollは中心変換を再度行わない。
+
+scrollSpeed（0x4A28E4）は評価値の整数を+0x440のdoubleへ直接書く。次のscrollの目標設定で0.33に戻る。0x5203A0–0x520536は、整数化距離d=trunc(sqrt(dx²+dy²))と速度sを用いる。通常の有限非負値では、s<1かつd>4なら一更新の移動量m=clamp(trunc(d*s+0.5),4,96)、s<1かつd<=4ならm=d、s>=1ならm=trunc(s)。その後方向別の成分を整数化し各軸で過大移動を補正する。移動成分が両方0になると目標座標を番兵0x80000008に戻し、係数を0.33へ戻す。一定時間の線形補間ではない。座標変換の場面差、負値・零速度、整数化により止まる端点、実際の画面はVERIFY。
+
+wait（opcode9、0x4A17D8–0x4A18AC）の引数有無は意味を変える。数値あり：文脈+0x1EED58が番兵0x80000008なら評価値nを格納して実行位置を戻す。次回以降は1ずつ減算し、正の間は同じ命令を繰り返す。0以下で番兵を復元し再試行位置への巻戻しをしない。通常の符号付きn（番兵値と整数オーバーフローを除く）では初回登録後の再訪はmax(1,n)回。0を指定しても初回で素通りとはならない。通常/別実行モードで+0x1EED8Cまたは+0x1EEDD8の実行位置を戻す。
+
+wait()（引数なし）：0x520280のカメラ検査（Player+0x438が番兵でない、又は+0x468と+0x46Cが異なる）で待機中かを判定する。文脈+0x1EEC3C==2かつ+0x1EEC44==0の場合は追加で3つの管理オブジェクトを0x515490で検査する。各管理の+0x48～+0x4Cの配列を走査し、要素+0x1867C==0かつ（+0x186B4!=0又は+0x186C0/+0x186C8が番兵でない）なら待機を継続する。対象操作の完全な意味は未確定。条件なしのクリック待機やすべての演出終了待ちとは定義しない。Vahren701の0x496A88–0x496B69でも引数別の経路と数値カウンタ（+0x1EEAE8）を確認。各VMパスと実時間との対応は未測定。
+
+### 4.5 イベントshake
+
+opcode25の0x4A27B7–0x4A284Bは引数なしでduration=50、振幅=8、1引数ならそのdurationと振幅8、2引数以上は先頭2値を0x4C3140へ渡す。AL=0を返す。戦闘技のshake（REF_SIMPLE_BATTLE_ENGINE.md §33.1）と共有する更新経路だが、既定振幅を同一視しない。
+
+0x4C3140は共有の残り回数+0x3CE4が0のときに乱数で角度を決める（0x65D2B8≈π/4、0x65D2B0≈π/2、0x63B080=1/32768）。更新中に新しいshakeを要求すると角度を抽選し直さず、残りを旧残りの5による剰余+新durationにし、+0x3CF0の振幅を置換する。0x4C3F19–0x4C3F4Eでは正の残りを減らした後、5で割り切れるとき+0x3CE8の角度の符号を反転する。複数の独立波形の単純合算ではない。画面全体の最終座標、乱数消費順、他の演出との優先順位はVERIFY。
+
+
+### 4.6 DATでの使用箇所・再現用の検算
+
+FILE：配布ZIP内script配下590件のDATをCP932で読取り、ブロック/行コメントを正規表現で除去後、大文字小文字を区別しない命令名＋同一行・入れ子括弧なしの呼出しを抽出。コンマで引数数を推定した。文字列リテラルや条件分岐・継承・実行回数を完全には解析していないため、以下は限定字句出現数のみ。
+
+| 命令 | 出現数 | 引数数の内訳 |
+|---|---:|---|
+| picture | 2809 | 1:774、2:678、3:204、4:348、5:792、7:6、8:7 |
+| picture2 | 14 | 1:3、2:1、4:5、5:1、8:4 |
+| image | 90 | 1:45、2:1、3:29、4:6、7:9 |
+| hideImage | 12 | 1:6、2:6 |
+| erase | 38389 | 0:38386、1:2、3:1 |
+| fadein / fadeout | 1307 / 1394 | 全て1 |
+| scroll / scroll2 | 1624 / 13 | scrollは0:3、1:1605、2:16、scroll2は全て1 |
+| backScroll | 108 | 全て0 |
+| wait | 17255 | 0:1199、1:16056 |
+| shake | 2659 | 0:3、1:2656 |
+
+MODEL：正の期間N=1..60、k=0..N、alpha∈{0,1,31,80,127,128,200,254,255}で画像の入/出フェードと画面の補数を整数式（2*n+d)//(2*d)とFractionによるfloor(n/d+1/2)で比較。丸め境界1件、最小期間入力-5..100、数値wait入力-10..100も検算。カメラはd=0..500、s∈{0.1,0.33,0.99,1,2,16,100}のスカラー移動量のみ。pictureは画面幅800・画像幅1,2,101,800,1000・x=-20,0,25,50,100,120の座標とクランプ順序。shakeは旧残り0..100、新duration1..100と符号反転回数の算術を比較。合計49,896件のassert成功。x87丸め誤差・実行命令のエミュレーション・画面描画・VMの完全な実行試験ではない。
+
+VERIFY：画像未発見、同名の複数表示、同一ID再表示と消去の競合、0や負のduration、全画面フェードの割込み、入力待ちとの違い、カメラの場面差、scroll→scroll2→backScroll、wait()とユニット操作、連続shakeの画面結果。確認済みの局所規約を基に、自作画像と合成イベントで実機フレーム・操作完了・保存復帰を独立に検証する。原作DAT、画像、実行ファイル、私的記録の転載なし。
