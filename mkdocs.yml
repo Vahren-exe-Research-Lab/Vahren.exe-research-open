@@ -66,6 +66,7 @@ nav:
       - 戦闘AI・士気: REF_BATTLE_AI_MORALE.md
       - 経験値・召喚: REF_UNIT_EXP_SUMMON.md
       - スキル処理: REF_SKILL_POST_ACTION.md
+      - Skill field coverage: SKILL_FIELD_COVERAGE.md
       - DAT挙動: REF_DAT_BEHAVIOR.md
       - UI: REF_UI_SYSTEM.md
       - スクリプトVM: REF_SCRIPT_VM_CONTEXT.md
