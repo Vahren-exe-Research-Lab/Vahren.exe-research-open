@@ -122,3 +122,13 @@ Both compositors construct a 24 x 24 surface (0x4240E0-F0 / 0x4213DA-EA), then s
 - STATIC: 72/72 selected instruction checks, 28/28 string checks and 6/6 import checks across the two PE32 builds.
 - MODEL: 1,036 draw-schedule comparisons over 0-3 distinct explicit entries, absent/failed/loaded states, integers 0/1/255/256 and optional special/back. Reverse traversal and an independent reversed-list reference agreed; forward-order traversal disagreed in 923 cases. This checks schedules, not pixel output, Windows API success, or original runtime behavior.
 - Remaining: name fallback inside accessors, numeric suffix normalization, context and cache key, missing/empty assets and alpha pixel behavior in the original runtime, full V701 description branch behavior and external implementation validation. No original files, image contents or private evidence links are included.
+
+## 2026-12-16 技名とアイコンの取得結果（ver0.67、DYNAMIC・合成）
+
+EVID-0283。上記 "Skill metadata: ranks 29-31" と [星印の登録](REF_SKILL_POST_ACTION.md) の取得段階を追試した。原作の別プロセスで同じ71条件を2回実行し、全件で取得結果が一致。重複分は条件数に含めない。
+
+- 0x599600、0x599BD0 で自作した missile を構築。技IDを指定し、技の +A08h と skill/name を 0x59FB3A–55 と同じ順に 0x4647D0 に渡した。返却先 +4h の文字列を記録。icon は 0x5A00B2–CE と同じ引数で 0x465060 に渡し、末尾の既定引数を0にした。返却先 +4h から +8h のポインタ列をたどり、各要素の +4h の文字列、+20h の整数を記録した。
+- 独立55件。name は省略、単独の @、@@、短い名前、16バイト超の名前の5種。icon は省略、@、@@、星なし、星付き整数0・1・128・255・256・300、3項目混在の11種。name の省略と @ は空文字。ここでは技IDへの置換はなく、@@ は2文字のまま。他の名前も入力と一致した。
+- icon の省略と @ は0件。@@ は名前が @@、整数0の1件。星なしと *0 は同じ名前・整数0で1件ずつ。*1～*300 の上記5入力はすべて指定整数のまま各1件。*256 や *300 も取得時点では8ビットに丸められなかった。合成入力 foo.png*2,@test.png,bar.png*150 は名前順を維持した3件で、値は順に2、0、150。
+- 継承16件。上の短い名前と3項目混在を持つ親に対し、子の name と icon を各々省略、@、@@、別の値にした4×4通り。各欄は独立に省略時のみ親と一致。@ は名前を空文字・アイコンを0件にし、@@ はそのまま残った。子の別名と単独の zz.png*100 は対応する親の値を置き換えた。
+- この追試はプロパティ取得まで。@@ の後段の意味、負数や非整数の星指定、画像ロード、合成後の画素、実際の一覧への採用条件は未確認。
