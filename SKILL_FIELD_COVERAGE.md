@@ -9,7 +9,7 @@
 - Loader candidate: 0x599BD0–0x5A4000の広い命令範囲内のNUL終端文字列への参照候補。値名や隣接関数の参照も拾うため、対応属性の確定でも未解析数でもない。非検出は無効の証明ではない。
 - First pass = STATIC_PARTIAL（頻度順の今回の静的再照合済、未検証あり）または QUEUED（個別の既存研究があってもこの台帳のレビュー待ち）。完了条件は読み込み/型/既定値、実行/分岐/順序、通常簡易の差、実機比較、未解明の範囲を確認すること。外部実装の修正は別管理。静的解明・合成確認・実機確認を混同しない。 EVIDENCE_LINKED = existing research reviewed and indexed, not a new independent audit or gameplay validation.
 - 既存の研究は [戦闘](REF_SIMPLE_BATTLE_ENGINE.md)、[技能後処理](REF_SKILL_POST_ACTION.md)、[AI](REF_BATTLE_AI_MORALE.md)、[召喚・EXP](REF_UNIT_EXP_SUMMON.md)、[DAT](REF_DAT_BEHAVIOR.md) を先に参照する。誤記候補を実装する前には該当版の認識可否を確認する。
-- 23/163 STATIC_PARTIAL; 10/163 EVIDENCE_LINKED; 130/163 QUEUED. Review states, not executable completion percentages. Next queued rank: 34 (next). Ranks 29-31 use the parallel PR #93 and are preserved.
+- 28/163 STATIC_PARTIAL; 12/163 EVIDENCE_LINKED; 123/163 QUEUED. Review states, not executable completion percentages. Next queued rank: 41. Parallel PRs #93/#94 and prior ledger states are preserved.
 
 
 ### Existing research linked to the queue
@@ -24,6 +24,8 @@
 | 8, 18–28 | [Image, color, attr/str, anime, sound and rush boundaries](REF_SKILL_POST_ACTION.md), rank 08 / 12 / 18–28; color and mixed strength: PR #89–90 and reconciliation | Runtime rendering, RNG trace, all modes and EX verification |
 | 29-31 | [Name, icon construction and help](REF_UI_SYSTEM.md#skill-metadata-ranks-29-31-2026-12-15-static-file-model) | Accessor fallbacks, icon parser normalization, cache, runtime pixels and EX comparison |
 | 32-33 | [Rush interval and EXP branches](REF_SKILL_POST_ACTION.md), rank 32-33 | Native runtime, EX migration and growth verification |
+
+| 34–40; 33 supplement | [Swords, summon check, dimension bounds, EXP context](REF_SKILL_POST_ACTION.md) ; existing bright §38 and slow_per PR #66 | Runtime verification, EX comparison and remaining branches |
 
 ## 順位表
 
@@ -62,13 +64,13 @@
 | 31 | `help` | 2,648 | 3,433 | yes | STATIC_PARTIAL |
 | 32 | `rush_interval` | 2,530 | 2,913 | yes | STATIC_PARTIAL |
 | 33 | `exp_per` | 2,480 | 3,064 | yes | STATIC_PARTIAL |
-| 34 | `next` | 2,428 | 3,094 | yes | QUEUED |
-| 35 | `bright` | 2,415 | 2,754 | yes | QUEUED |
-| 36 | `check` | 2,283 | 3,092 | yes | QUEUED |
-| 37 | `resize_w` | 2,223 | 2,481 | yes | QUEUED |
-| 38 | `resize_h` | 2,136 | 2,394 | yes | QUEUED |
-| 39 | `slow_per` | 1,996 | 2,496 | yes | QUEUED |
-| 40 | `bom` | 1,835 | 2,346 | yes | QUEUED |
+| 34 | `next` | 2,428 | 3,094 | yes | STATIC_PARTIAL |
+| 35 | `bright` | 2,415 | 2,754 | yes | EVIDENCE_LINKED |
+| 36 | `check` | 2,283 | 3,092 | yes | STATIC_PARTIAL |
+| 37 | `resize_w` | 2,223 | 2,481 | yes | STATIC_PARTIAL |
+| 38 | `resize_h` | 2,136 | 2,394 | yes | STATIC_PARTIAL |
+| 39 | `slow_per` | 1,996 | 2,496 | yes | EVIDENCE_LINKED |
+| 40 | `bom` | 1,835 | 2,346 | yes | STATIC_PARTIAL |
 | 41 | `wait_time` | 1,647 | 2,143 | yes | QUEUED |
 | 42 | `homing` | 1,625 | 1,865 | yes | QUEUED |
 | 43 | `gun_delay` | 1,405 | 1,851 | yes | QUEUED |
