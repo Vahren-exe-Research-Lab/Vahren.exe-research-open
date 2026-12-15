@@ -22,6 +22,7 @@
 | 8 | [Image resolution](REF_SIMPLE_BATTLE_ENGINE.md), section 51 | Missing images, combined priority and EX comparison |
 | 10, 11, 13?17 | [Slide, range, time, damage, d360, speed, next3](REF_SKILL_POST_ACTION.md), PR #86 | Remaining branches, EX differences, runtime |
 | 12; 10?14 supplement | [Simple missile clocks, alpha and slide](REF_SKILL_POST_ACTION.md), PR #87 | Alpha/rendering and normal/simple comparison |
+| 12, 98, 109 | [V701初期a・両端alpha](REF_SIMPLE_BATTLE_ENGINE.md) §38.1b | STATIC/FILE/MODEL追加、描画クラス・実機・EX互換修正は未検証 |
 | 8, 18–28 | [Image, color, attr/str, anime, sound and rush boundaries](REF_SKILL_POST_ACTION.md), rank 08 / 12 / 18–28; color and mixed strength: PR #89–90 and reconciliation | Runtime rendering, RNG trace, all modes and EX verification |
 | 29-31 | [Name, icon construction and help](REF_UI_SYSTEM.md#skill-metadata-ranks-29-31-2026-12-15-static-file-model) | Accessor fallbacks, icon parser normalization, cache, runtime pixels and EX comparison |
 | 32-33 | [Rush interval and EXP branches](REF_SKILL_POST_ACTION.md), rank 32-33; [EXP input and V701](REF_SIMPLE_BATTLE_ENGINE.md) §31.1a | Native runtime, EX migration and growth verification |
