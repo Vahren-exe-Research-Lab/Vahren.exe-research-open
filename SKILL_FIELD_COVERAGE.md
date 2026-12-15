@@ -9,7 +9,7 @@
 - Loader candidate: 0x599BD0–0x5A4000の広い命令範囲内のNUL終端文字列への参照候補。値名や隣接関数の参照も拾うため、対応属性の確定でも未解析数でもない。非検出は無効の証明ではない。
 - First pass = STATIC_PARTIAL（頻度順の今回の静的再照合済、未検証あり）または QUEUED（個別の既存研究があってもこの台帳のレビュー待ち）。完了条件は読み込み/型/既定値、実行/分岐/順序、通常簡易の差、実機比較、未解明の範囲を確認すること。外部実装の修正は別管理。静的解明・合成確認・実機確認を混同しない。 EVIDENCE_LINKED = existing research reviewed and indexed, not a new independent audit or gameplay validation.
 - 既存の研究は [戦闘](REF_SIMPLE_BATTLE_ENGINE.md)、[技能後処理](REF_SKILL_POST_ACTION.md)、[AI](REF_BATTLE_AI_MORALE.md)、[召喚・EXP](REF_UNIT_EXP_SUMMON.md)、[DAT](REF_DAT_BEHAVIOR.md) を先に参照する。誤記候補を実装する前には該当版の認識可否を確認する。
-- 6/163 STATIC_PARTIAL; 11/163 EVIDENCE_LINKED; 146/163 QUEUED. These are review states, not the percentage of the original executable understood. Next independent review: rank 8 image (existing section 51; check remaining gaps). Ranks 7 and 9-17 have parallel research and should not be rediscovered.
+- 18/163 STATIC_PARTIAL; 10/163 EVIDENCE_LINKED; 135/163 QUEUED. Review states, not executable completion percentages. Next queued rank: 29. Ranks 5–6 and the parallel linked studies are preserved.
 
 
 ### Existing research linked to the queue
@@ -22,6 +22,8 @@
 | 10, 11, 13?17 | [Slide, range, time, damage, d360, speed, next3](REF_SKILL_POST_ACTION.md), PR #86 | Remaining branches, EX differences, runtime |
 | 12; 10?14 supplement | [Simple missile clocks, alpha and slide](REF_SKILL_POST_ACTION.md), PR #87 | Alpha/rendering and normal/simple comparison |
 
+| 8, 18–28 | [Image, color, attr/str, anime, sound and rush boundaries](REF_SKILL_POST_ACTION.md), rank 08 / 12 / 18–28 | Runtime rendering, RNG trace, all modes and EX verification |
+
 ## 順位表
 
 | Rank | Attribute | Reachable candidates | All definitions | Loader candidate | First pass |
@@ -33,7 +35,7 @@
 | 5 | `sortkey` | 8,118 | 10,059 | yes | STATIC_PARTIAL |
 | 6 | `hide_help` | 7,900 | 9,704 | yes | STATIC_PARTIAL |
 | 7 | `force_fire` | 7,370 | 8,900 | yes | EVIDENCE_LINKED |
-| 8 | `image` | 7,263 | 8,869 | yes | EVIDENCE_LINKED |
+| 8 | `image` | 7,263 | 8,869 | yes | STATIC_PARTIAL |
 | 9 | `far` | 7,160 | 8,659 | yes | EVIDENCE_LINKED |
 | 10 | `slide` | 7,123 | 8,512 | yes | EVIDENCE_LINKED |
 | 11 | `range` | 6,526 | 8,576 | yes | EVIDENCE_LINKED |
@@ -43,17 +45,17 @@
 | 15 | `d360` | 4,728 | 5,377 | yes | EVIDENCE_LINKED |
 | 16 | `speed` | 4,576 | 5,892 | yes | EVIDENCE_LINKED |
 | 17 | `next3` | 4,220 | 5,349 | yes | EVIDENCE_LINKED |
-| 18 | `color` | 4,133 | 4,692 | yes | QUEUED |
-| 19 | `attr` | 3,792 | 4,675 | yes | QUEUED |
-| 20 | `str` | 3,711 | 4,472 | yes | QUEUED |
-| 21 | `anime` | 3,622 | 4,196 | yes | QUEUED |
-| 22 | `anime_interval` | 3,403 | 3,934 | yes | QUEUED |
-| 23 | `resize_a` | 3,214 | 3,617 | yes | QUEUED |
-| 24 | `resize_interval` | 3,204 | 3,629 | yes | QUEUED |
-| 25 | `sound` | 3,106 | 3,655 | yes | QUEUED |
-| 26 | `rush` | 3,059 | 3,594 | yes | QUEUED |
-| 27 | `joint_skill` | 2,863 | 3,566 | yes | QUEUED |
-| 28 | `next_last` | 2,812 | 3,526 | yes | QUEUED |
+| 18 | `color` | 4,133 | 4,692 | yes | STATIC_PARTIAL |
+| 19 | `attr` | 3,792 | 4,675 | yes | STATIC_PARTIAL |
+| 20 | `str` | 3,711 | 4,472 | yes | STATIC_PARTIAL |
+| 21 | `anime` | 3,622 | 4,196 | yes | STATIC_PARTIAL |
+| 22 | `anime_interval` | 3,403 | 3,934 | yes | STATIC_PARTIAL |
+| 23 | `resize_a` | 3,214 | 3,617 | yes | STATIC_PARTIAL |
+| 24 | `resize_interval` | 3,204 | 3,629 | yes | STATIC_PARTIAL |
+| 25 | `sound` | 3,106 | 3,655 | yes | STATIC_PARTIAL |
+| 26 | `rush` | 3,059 | 3,594 | yes | STATIC_PARTIAL |
+| 27 | `joint_skill` | 2,863 | 3,566 | yes | STATIC_PARTIAL |
+| 28 | `next_last` | 2,812 | 3,526 | yes | STATIC_PARTIAL |
 | 29 | `name` | 2,794 | 3,917 | yes | QUEUED |
 | 30 | `icon` | 2,754 | 3,951 | yes | QUEUED |
 | 31 | `help` | 2,648 | 3,433 | yes | QUEUED |
