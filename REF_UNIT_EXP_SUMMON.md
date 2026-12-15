@@ -529,3 +529,23 @@ For ordinary non-overflowing positive geometry, each scanned candidate contribut
 Thus at a pixel-placement call with threshold 5, an eligible candidate of combined effective extent 32 and center distance 28 has contribution 4 and is not rejected by this test alone; distance 27 gives 5 and rejects. Two candidates each contributing 2 do not sum to 4. These are synthetic local arithmetic examples, not game observations or an assertion that all overlapping units are legal. Unit candidate extents depend on flags, same-owner comparisons and different query/candidate fields; the alternate object type and map-edge contributions must be retained. The exact semantic names of these fields, spatial bucket membership, effective extent selection in every branch, overflow boundaries, and reservation/counter effects still require tracing. V701 has additional conditional instructions, so identical full behavior is not established.
 
 Validation: 23 direct instruction assertions per version, both 0.5 constants, ten synthetic score assertions (edge 4/5, tangency, penetration 4/5, separated objects, max versus sum, early exit and 3-4-5 distance). No original executable run, EX runtime test or copied original data. Remaining summon coverage: selector writers, occupancy producers and spatial membership, complete effective radius conditions, placement failure/counter balance, caller-specific and runtime checks; §§15–20 retain the existing upper-limit, chain, reservation, simple-battle and queue evidence.
+
+
+## 22. Failed normal summon: counter rollback before parent registration (2026-12-15, STATIC/MODEL)
+
+Sections 14–15 and 17 already identify the failed placement branch and separately identify manager increment/decrement. This pass connects them through the actual constructor-installed virtual table in each supplied PE. Scope is the ordinary counted child (constructor flag zero), initially not removed, with no children of its own, after the summon entry gate has been passed.
+
+| Operation | ver0.67 | V701 |
+|---|---|---|
+| Construct child and install vtable | 0x54F07A -> 0x56F880; 0x56F8DD installs 0x63A9E4 | 0x511926 -> 0x5266B0; 0x526732 installs 0x63F414 |
+| Initialize removed flag to zero | 0x5707E7 | 0x527ACE |
+| Counted construction (flag zero) | 0x570A90–AB1, Unit+0x8D, manager Unit+0x1D4, increment +0x24 | 0x527DD8–527DFF, Unit+0x89, manager Unit+0x1C0, increment +0x24 |
+| Placement returns null; missing center-key branch | 0x54F0E1–EA, 0x54F162–16D | 0x51199F–AE, 0x511A45–51 |
+| Actual vtable slot +0x58 | 0x575A60 | 0x52C1D0 |
+| Removal checks/sets flag, skips already removed | 0x575A99–AC | 0x52C1DF–F4 |
+| Decrement same manager field | 0x575C34–3A | 0x52C319–20 |
+| Failed branch skips reservation and parent append | 0x54F177/185 bypass 0x54F239/245 | 0x511A54 bypasses 0x511AFB/0x511B17 |
+
+Thus this ordinary failed attempt temporarily contributes +1 at construction, then -1 through removal and does not append to the parent's child vector. Do not charge the failed attempt against the parent's cumulative registered-child limit, nor equate manager count with the parent vector. If the center key exists, the fallback branch instead continues toward mode-1 placement and registration; the key's presence is not a proof of eventual successful gameplay. A constructor with the nonzero flag takes an alternate list and does not increment this counter; the removal branch's wider invariants, all modes and exceptional exits need separate checks. The failed branch is a removal call, not a proof that memory or the cached summon definition is immediately freed, nor a proof about dead_event/break execution.
+
+Validation: 21 ver0.67 and 18 V701 direct instruction assertions plus both vtable slot reads; 36 synthetic local path assertions varying starting count, parent registrations and search/key conditions (not actual cast eligibility, game execution or a measurement of transient state). Remaining: simple battle failure branches, special/noncounted child balance, all flag producers, reservation-time death and runtime observation, selector writers, occupancy producers and full effective radius conditions. Sections 15–21 retain upper-limit, chain and placement findings. No game or EX runtime test and no original assets or fingerprints included.
