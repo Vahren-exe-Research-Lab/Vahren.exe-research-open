@@ -90,6 +90,12 @@ DAT（イベントスクリプト）について、実際に確かめた挙動�
 - Verified normalized-script SHA256: event_castleset.dat=EVID-0038、siege_politic.dat=EVID-0099。
 - Owner C/T029,T025,T016: C-20261015-2124-01、evidence/T029_CASTLE_VS_SIEGE_COUNTER_PHASE_CROSSWALK_20261015.md。個別thresholdは先行T029で既知、今回は同phaseでの初回flag順の交差照合のみ。story/world/VMの実適格呼出回数、原作Gameplay Golden PASS、strict MATCHは未検証（0）。
 
+### アステカ降臨とドリームマッチの発火経路（原作0.67、STATIC SCRIPT／MODEL）
+
+- 本編では進行条件・警告と次ターンの配置／勢力生成を区別する。戦闘データでは本編の TDNElisabeth とドリームマッチの dream_astk の両方が、難度0→s_astk4、1→s_astk3、2→s_astk2、3→s_astk を使用する。本編 po23 側の分岐だけは全難度で s_astk。
+- 各親技の next は対応する子技（s_astk_nt、s_astk2_nt、s_astk3_nt、s_astk4_nt）を参照する。各子は func=summon で aztk を追加する。ドリームマッチの初期配置に aztk がいないことは、戦闘中に召喚されないことを意味しない。初期配置の sastkn とは別個体。
+- 調べた原作スクリプトの参照範囲では、astk_is_tdn の呼出元は召喚個体 aztk の死亡イベント。ボスの生存、getLife<50、未処理の条件を確認する。HPが閾値を下回るだけでこのイベントが発火するわけではない。隔離12ケースは条件分岐の契約テストであり原作エンジンは未起動。通常実戦での召喚・死亡と後続効果は未確認（VERIFY）。
+
 ### 教育・解雇・ランダムイベント（2026-11-01 Claude）
 
 | 挙動 | 確かさ | 出典 |
