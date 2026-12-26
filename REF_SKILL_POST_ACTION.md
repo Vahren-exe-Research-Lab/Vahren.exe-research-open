@@ -1164,3 +1164,18 @@ STATIC: 5 ver0.67 and 25 V701 instruction anchors re-decoded, plus V701 next_las
 MODEL: range -2..16, speed {0.5,1,2.5,4,-2.5}, time -1..6, q 0/1, initially marked false/true, initial d=0 and counter=0. In 3040 cases the direct local state-machine transcription agreed with the independently calculated removal update. In 640 premarked positive-range cases the q values differ in when the post-mark clock starts (counts include both time and speed variants). Separate simple threshold loop: 95 cases agreed with the first-mark formula. This uses exact rational arithmetic for these finite inputs and omits alternate distance, reset, collision, and initialisation branches. It is not an emulation or full-game test. Example range=5, speed=2.5, time=4, initially unmarked: mark on update 3 and normal removal request on update 6, simple threshold removal request on update 3.
 
 EX read-only comparison: prototypes-02-09, `prototypes/09_strategy/native/core/classic_core.cpp` lines 618?629 at the time of audit: the common ending block tests positive range and post-motion travelled distance, or elapsed > lifetime, and immediately calls finish. This remains a separate contract from the V701/ver0.67 straight local pre-update threshold and post-mark clock. Existing EX #2293 is the reporting target; preserve independent EX mode and do not treat the unresolved q producer as an implementation requirement. Acceptance: range omitted/0/negative/positive, check absent versus explicit 0, time 0/1/4, signed fractional speed, prior collision mark below threshold, normal versus simple, next_last once, contact inhibition, unregister separately from removal and actual visual position. No native runtime, EX patch or full-game comparison was made.
+
+### 不透明度と変更周期を同じ技能ブロック内で二度指定した場合（0.67）
+
+通常弾の変更時刻は [戦闘研究 §44](REF_SIMPLE_BATTLE_ENGINE.md) を参照。ここではその前段でどの値を読むかを調べた。
+
+**FILE・実行観測**　ver0.67（EVID-0283）。同じ技能ブロック内で同じ属性に異なる値を代入する既存定義を抽出した。DAT 読込後の ScriptData を用い、各技能について 0x599600 で新しい領域を初期化し、0x599BD0 復帰直後の整数を確認した。下表の件数は当該属性を直接重複指定した定義数。親から受け継いだものは数に含めない。
+
+| 属性 | 読取先 | 件数 | 観測結果 |
+|---|---|---:|---|
+| a | +24h | 3 | 先の値。後の方が小さくても置き換わらない |
+| resize_a | +360h | 12 | 先の値。うち7件は先に解除記号を指定して後に負数を指定し、結果は0 |
+| resize_a_start | +378h | 2 | 先の値。後の方が大きい場合と小さい場合を各1件確認 |
+| resize_interval | +348h | 1 | 先の値。後に長い周期を指定しても変わらない |
+
+**追試と限界**　同一ブロックでの指定順を保持し、上記の位置を同じ技能の読込直後に比較する。変更周期と個別開始については、+34Ch の反転周期、+3A0h・+388h の下限・上限を別に扱う。ここでの結果は読込値についての観測で、個々の技が発動するか、途中で消えるか、描画結果がどう見えるかを測っていない。親と子がそれぞれ一度ずつ指定した場合や、すべての属性への一般化は本試験の対象外。
